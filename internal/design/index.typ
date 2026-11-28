@@ -193,8 +193,10 @@
       numbering: none,
       footer: none,
       background: if part-image [
-        #image("./part_image.png", width: 100%, height: 100%, fit: "cover")
-        #rect(width: 100%, height: 100%, fill: page-fill.transparentize(10%))
+        #box(width: 100%, height: 100%)[
+          #image("./part_image.png", width: 100%, height: 100%, fit: "cover")
+          #place(top + left)[#rect(width: 100%, height: 100%, fill: page-fill.transparentize(10%))]
+        ]
       ],
     )[
       #align(center + horizon)[#heading(level: 1, numbering: none, label)]

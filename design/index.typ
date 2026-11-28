@@ -146,10 +146,12 @@
 #v(0.8em)
 #outline(title: none, depth: 2, indent: auto)
 
-#for part in parts {
+#for (part-index, part) in parts.enumerate() {
+  if part-index > 0 { pagebreak() }
   breadcrumb-part.update(if part.name != none { part.name } else { "" })
   if part.name != none { heading(level: 1, numbering: "I", part.name) }
-  for path in part.chapters {
+  for (chapter-index, path) in part.chapters.enumerate() {
+    if chapter-index > 0 { pagebreak() }
     let dir = dir-of(path)
     breadcrumb-chapter.update(chapter-title(path))
     let (meta, body) = cmarker.render-with-metadata(

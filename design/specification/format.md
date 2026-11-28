@@ -126,6 +126,9 @@ The breadcrumb shall take the design title from `design/index.md`, the part name
 ### Contents breadcrumb
 The PDF footer shall show `Contents` as the chapter title on the contents page.
 
+### Chapter page breaks
+The PDF shall start each chapter on a new page.
+
 ### Installed template
 maid shall create the same breadcrumb template in every project that it installs.
 

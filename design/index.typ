@@ -13,6 +13,7 @@
 #let cover = sys.inputs.at("cover", default: "") == "yes"
 #let part-image = sys.inputs.at("part-image", default: "") == "yes"
 #let ink = if dark { rgb("#eeeeee") } else { rgb("#000000") }
+#let part-title-ink = if dark { ink } else { ink.transparentize(15%) }
 #let muted = if dark { rgb("#aaaaaa") } else { luma(90) }
 #let stroke-colour = if dark { rgb("#555555") } else { luma(180) }
 #let code-fill = if dark { rgb("#292929") } else { luma(245) }
@@ -126,7 +127,7 @@
 #show heading: set text(weight: "semibold")
 #show heading.where(level: 1): it => {
   let pieces = it.body.text.split(" · ")
-  text(30pt, weight: "bold", lower(pieces.at(pieces.len() - 1)))
+  text(30pt, weight: "bold", fill: part-title-ink, lower(pieces.at(pieces.len() - 1)))
 }
 #show heading.where(level: 2): it => context {
   v(1.4em)

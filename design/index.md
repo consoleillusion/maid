@@ -14,4 +14,5 @@
 - implementation/architecture.md
 - implementation/interfaces.md
 - implementation/conventions.md
+- implementation/branding.md
 - implementation/code-review-graph.md

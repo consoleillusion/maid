@@ -98,14 +98,8 @@ The PDF build logic shall exist in exactly one shell script.
 ### PDF contents
 The file `design/index.typ` shall read the title and the reading order from `design/index.md`, start a part at each new part folder, number only the parts with roman numerals, include each chapter with the cmarker package, use a sans-serif font, and start with a title page that shows the title at the bottom left.
 
-### Dark mode
-The dark-mode PDF shall use `#222222` as its page background, `#292929` as the code-block background and light text.
-
-### Light mode
-The light-mode PDF shall use `#fafafa` as its page background, `#f5f5f5` as the code-block background and dark text.
-
 ### Branding
-The PDF shall use the palette in `implementation/conventions.md#branding`. The design title shall be lowercase.
+The PDF shall use the palette in `implementation/branding.md`. The design title shall be lowercase.
 
 ### Syntax highlighting
 The PDF shall colour keywords, strings, numbers and comments in code blocks. The colours shall be readable on both the light page background and the dark page background.

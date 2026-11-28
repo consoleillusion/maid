@@ -13,13 +13,13 @@
 #let cover = sys.inputs.at("cover", default: "") == "yes"
 #let part-image = sys.inputs.at("part-image", default: "") == "yes"
 #let ink = if dark { rgb("#eeeeee") } else { rgb("#000000") }
-#let part-title-ink = if dark { ink } else { ink.transparentize(15%) }
+#let part-title-ink = if dark { ink } else { ink.transparentize(25%) }
 #let muted = if dark { rgb("#aaaaaa") } else { luma(90) }
 #let stroke-colour = if dark { rgb("#555555") } else { luma(180) }
 #let code-fill = if dark { rgb("#292929") } else { luma(245) }
 #let link-colour = if dark { rgb("#8ab4f8") } else { rgb("#1f4e8c") }
 #let page-fill = if dark { rgb("#222222") } else { rgb("#fafafa") }
-#let part-fade = if dark { 5% } else { 15% }
+#let part-fade = if dark { 5% } else { 10% }
 #let keyword-colour = if dark { rgb("#c792ea") } else { rgb("#7b3f98") }
 #let string-colour = if dark { rgb("#a5d6a7") } else { rgb("#2e7d32") }
 #let number-colour = if dark { rgb("#ffcc80") } else { rgb("#b26a00") }

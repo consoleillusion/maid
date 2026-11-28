@@ -12,7 +12,7 @@
 #let dark = sys.inputs.at("mode", default: "light") == "dark"
 #let cover = sys.inputs.at("cover", default: "") == "yes"
 #let part-image = sys.inputs.at("part-image", default: "") == "yes"
-#let ink = if dark { rgb("#eeeeee") } else { rgb("#000000") }
+#let ink = if dark { rgb("#f5f5f5") } else { rgb("#000000") }
 #let part-title-ink = if dark { ink } else { ink.transparentize(25%) }
 #let muted = if dark { rgb("#aaaaaa") } else { luma(90) }
 #let stroke-colour = if dark { rgb("#555555") } else { luma(180) }
@@ -180,8 +180,13 @@
   ]])
 
 #show outline.entry.where(level: 1): it => {
+  show link: set text(fill: ink)
   set text(weight: "bold")
   link(it.element.location(), it.inner())
+}
+#show outline.entry.where(level: 2): it => {
+  show link: set text(fill: ink)
+  it
 }
 
 #breadcrumb-chapter.update("Contents")

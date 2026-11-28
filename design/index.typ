@@ -124,7 +124,10 @@
 // Parts carry a "Part I - Name" label; chapters and sections have no numbers.
 #set heading(numbering: none)
 #show heading: set text(weight: "semibold")
-#show heading.where(level: 1): it => text(26pt, weight: "bold", it.body)
+#show heading.where(level: 1): it => {
+  let pieces = it.body.text.split(" · ")
+  text(30pt, weight: "bold", lower(pieces.at(pieces.len() - 1)))
+}
 #show heading.where(level: 2): it => context {
   v(1.4em)
   let label = chapter-style.get()

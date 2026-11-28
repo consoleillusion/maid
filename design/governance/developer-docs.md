@@ -110,6 +110,12 @@ The PDF build logic shall exist in exactly one shell script.
 ### PDF contents
 The file `design/index.typ` shall read the title and the reading order from `design/index.md`, start a part at each new part folder, label each part `Part <roman> · <name>`, give each part a page that contains only that label, show part entries in bold in the contents, include each chapter with the cmarker package, use a sans-serif font, and start with a title page that shows the title at the bottom left.
 
+### Part title page
+The part title page shall show the lowercased part folder name in bold 30pt text.
+
+### Part number on the title page
+The part title page shall not show a part number. The contents shall still name the part with its roman numeral.
+
 ### Part background
 When `design/part_image.png` exists, each part title page shall use it as a full-page background at 5% opacity in dark mode and 15% opacity in light mode. When the file does not exist, the part title page shall use the page colour alone.
 

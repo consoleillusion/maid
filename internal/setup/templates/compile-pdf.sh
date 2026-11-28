@@ -37,6 +37,9 @@ inputs=()
 if [[ -f design/cover_image.png ]]; then
   inputs+=(--input cover=yes)
 fi
+if [[ -f design/part_image.png ]]; then
+  inputs+=(--input part-image=yes)
+fi
 
 if ((dark_only == 0)); then
   "$typst" compile "${inputs[@]}" design/index.typ "${slug}-light.pdf" >&2

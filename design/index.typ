@@ -11,6 +11,7 @@
 // The build script chooses the mode. Direct compilation stays light.
 #let dark = sys.inputs.at("mode", default: "light") == "dark"
 #let cover = sys.inputs.at("cover", default: "") == "yes"
+#let part-image = sys.inputs.at("part-image", default: "") == "yes"
 #let ink = if dark { rgb("#eeeeee") } else { rgb("#000000") }
 #let muted = if dark { rgb("#aaaaaa") } else { luma(90) }
 #let stroke-colour = if dark { rgb("#555555") } else { luma(180) }
@@ -187,7 +188,14 @@
   breadcrumb-part.update(if part.name != none { part.name } else { "" })
   if part.name != none {
     let label = "Part " + numbering("I", part-index + 1) + " · " + part.name
-    page(numbering: none, footer: none)[
+    page(
+      numbering: none,
+      footer: none,
+      background: if part-image [
+        #image("./part_image.png", width: 100%, height: 100%, fit: "cover")
+        #rect(width: 100%, height: 100%, fill: page-fill.transparentize(10%))
+      ],
+    )[
       #align(center + horizon)[#heading(level: 1, numbering: none, label)]
     ]
   }

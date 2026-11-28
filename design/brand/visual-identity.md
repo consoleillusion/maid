@@ -17,7 +17,7 @@ The name of the tool is `maid`. Write it in lowercase in text, file names and co
 | Item | Light mode | Dark mode |
 |---|---|---|
 | Page background | `#fafafa` | `#222222` |
-| Text | `#000000` | `#eeeeee` |
+| Text | `#000000` | `#fafafa` |
 | Code background | `#f5f5f5` | `#292929` |
 | Link | `#1f4e8c` | `#8ab4f8` |
 | Border | `luma(180)` | `#555555` |

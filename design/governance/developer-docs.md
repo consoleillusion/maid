@@ -116,14 +116,17 @@ The part title page shall show the lowercased part folder name in bold 30pt text
 ### Part contents links
 When a user selects a part entry in the contents, the PDF shall open that part title page.
 
+### Contents colours
+When the contents shows a title, the PDF shall use the text colour and not a link colour.
+
 ### Part title transparency
-When the PDF is in light mode, the part title text shall have 15% transparency. When the PDF is in dark mode, the part title text shall be opaque.
+When the PDF is in light mode, the part title text shall have 25% transparency. When the PDF is in dark mode, the part title text shall be opaque.
 
 ### Part number on the title page
 The part title page shall not show a part number. The contents shall still name the part with its roman numeral.
 
 ### Part background
-When `design/part_image.png` exists, each part title page shall use it as a full-page background at 5% opacity in dark mode and 15% opacity in light mode. When the file does not exist, the part title page shall use the page colour alone.
+When `design/part_image.png` exists, each part title page shall use it as a full-page background at 5% opacity in dark mode and 10% opacity in light mode. When the file does not exist, the part title page shall use the page colour alone.
 
 ### Branding
 The PDF shall use the palette in `brand/visual-identity.md`. The design title shall be lowercase.

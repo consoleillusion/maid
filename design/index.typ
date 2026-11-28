@@ -12,7 +12,7 @@
 #let dark = sys.inputs.at("mode", default: "light") == "dark"
 #let cover = sys.inputs.at("cover", default: "") == "yes"
 #let part-image = sys.inputs.at("part-image", default: "") == "yes"
-#let ink = if dark { rgb("#fafafa") } else { rgb("#000000") }
+#let ink = if dark { rgb("#fdfdfd") } else { rgb("#000000") }
 #let part-title-ink = if dark { ink } else { ink.transparentize(25%) }
 #let muted = if dark { rgb("#aaaaaa") } else { luma(90) }
 #let stroke-colour = if dark { rgb("#555555") } else { luma(180) }

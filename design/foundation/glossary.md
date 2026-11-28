@@ -16,6 +16,7 @@ Notation: **term** is a noun concept. _verb phrase_ is a fact type. Keywords are
 | Term | Definition |
 |---|---|
 | **maid** | the tool that this design specifies. Its name is always written in lowercase. |
+| **business rule** | a constraint that states what must or must not be true in the **project**. |
 | **project** | a software repository in which maid is installed. |
 | **design** | the set of all **chapters** in the `design/` folder of a **project**. |
 | **part** | a folder in the **design** that groups **chapters**. |
@@ -65,6 +66,8 @@ Notation: **term** is a noun concept. _verb phrase_ is a fact type. Keywords are
 - **default decision** _comes from_ **profile**
 
 ## Business rules
+
+The rules below use the notation in this chapter. A **business rule** can use another notation.
 
 - It is obligatory that each **chapter** _uses_ exactly one **style**.
 - It is obligatory that each **work item** _implements_ at least one **requirement**.

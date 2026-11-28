@@ -75,6 +75,8 @@ Each requirement has a heading and one sentence. The heading names the behaviour
 
 SBVR Structured English uses fonts to mark the parts of a statement. maid adapts them to Markdown.
 
+A **business rule** states a constraint in the domain. This style is one notation for writing business rules. It does not make SBVR Structured English the only language for a business rule.
+
 | SBVR element | Markdown | Example |
 |---|---|---|
 | Term (noun concept) | `**term**` | **work item** |

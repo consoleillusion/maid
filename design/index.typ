@@ -42,7 +42,7 @@
   } else { s }
 }
 
-// Normalise a relative path such as foundation/../method/phases.md.
+// Normalise a relative path such as vision/../delivery/phases.md.
 #let normalise(p) = {
   let out = ()
   for s in p.split("/") {

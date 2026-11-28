@@ -1,5 +1,5 @@
 // Package mcp is maid's MCP server: JSON-RPC 2.0 over newline-delimited
-// stdio, with tools only. See design/implementation/interfaces.md.
+// stdio, with tools only. See design/architecture/interfaces.md.
 package mcp
 
 import (

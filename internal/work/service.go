@@ -1,5 +1,5 @@
 // Package work implements planning, claims, context packets and the merge
-// queue. See design/method/work-items.md and method/acceptance.md.
+// queue. See design/delivery/work-breakdown.md and engineering/definition-of-done.md.
 package work
 
 import (

@@ -23,7 +23,7 @@ const indexStart = "# Design\n"
 type IndexEntry struct {
 	Part  string // the part folder name, with hyphens as spaces and a capital first letter
 	Title string // the title of the chapter
-	Path  string // relative to the project root, for example design/foundation/vision.md
+	Path  string // relative to the project root, for example design/vision/vision.md
 }
 
 var (
@@ -100,7 +100,7 @@ func bodyOf(text string) string {
 }
 
 // PartOf returns the part folder of a chapter path such as
-// design/foundation/vision.md, or "" when the file is at the root of design/.
+// design/vision/vision.md, or "" when the file is at the root of design/.
 func PartOf(p string) string {
 	// Purpose: tell part chapters from root files such as index.md.
 	dir := path.Dir(strings.TrimPrefix(p, Dir+"/"))

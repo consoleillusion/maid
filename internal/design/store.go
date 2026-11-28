@@ -1,5 +1,5 @@
 // Package design loads the design/ folder: parts, chapters and addressable
-// sections. See design/specification/format.md.
+// sections. See design/governance/developer-docs.md.
 package design
 
 import (

@@ -56,7 +56,7 @@ func (s *Store) AppendSection(chapterID, content string) (WriteResult, error) {
 
 // ChapterSpec is the input of CreateChapter.
 type ChapterSpec struct {
-	Path    string   `json:"path"`            // relative to design/, e.g. foundation/vision.md
+	Path    string   `json:"path"`            // relative to design/, e.g. vision/vision.md
 	ID      string   `json:"id,omitempty"`    // ignored; derived from Path
 	Title   string   `json:"title,omitempty"` // ignored; derived from Body
 	Style   string   `json:"style"`

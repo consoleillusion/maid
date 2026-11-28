@@ -63,7 +63,7 @@ func TestProtocol(t *testing.T) {
 		`{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","clientInfo":{"name":"test"},"capabilities":{}}}`,
 		`{"jsonrpc":"2.0","method":"notifications/initialized"}`,
 		`{"jsonrpc":"2.0","id":2,"method":"tools/list"}`,
-		`{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"design_read","arguments":{"refs":["acceptance#submit"]}}}`,
+		`{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"design_read","arguments":{"refs":["definition-of-done#submit"]}}}`,
 		`{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"maid_next","arguments":{}}}`,
 		`{"jsonrpc":"2.0","id":5,"method":"nope"}`,
 	)
@@ -166,7 +166,7 @@ func TestNextGivesReadyCalls(t *testing.T) {
 	if r["isError"] == true {
 		t.Fatalf("suggested call %s %s failed: %v", n.Calls[0].Tool, first, r)
 	}
-	r = tl.Call(ctx, "design_read", json.RawMessage(`{"refs":["design/foundation/vision.md","visoin"]}`), "a")
+	r = tl.Call(ctx, "design_read", json.RawMessage(`{"refs":["design/vision/vision.md","visoin"]}`), "a")
 	txt := r["content"].([]map[string]any)[0]["text"].(string)
 	if !strings.Contains(txt, "Goals") || !strings.Contains(txt, `"did_you_mean"`) || !strings.Contains(txt, "vision") {
 		t.Fatalf("design_read with a path and a typo = %s", txt)

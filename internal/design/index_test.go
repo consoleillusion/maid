@@ -128,7 +128,7 @@ func TestOwnIndexAndHeadings(t *testing.T) {
 		t.Fatal(err)
 	}
 	idx := string(b)
-	if strings.HasPrefix(idx, "---") || !strings.Contains(idx, "\n- foundation/vision.md\n") || regexp.MustCompile(`(?m)^\d+\.`).MatchString(idx) {
+	if strings.HasPrefix(idx, "---") || !strings.Contains(idx, "\n- vision/vision.md\n") || regexp.MustCompile(`(?m)^\d+\.`).MatchString(idx) {
 		t.Errorf("design/index.md is not a title and bulleted paths:\n%s", idx)
 	}
 	numbered := regexp.MustCompile(`^#{1,6}\s+\d`)

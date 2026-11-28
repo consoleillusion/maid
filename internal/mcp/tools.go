@@ -84,7 +84,7 @@ var defs = []def{
 			return ds.Index(design.Filter{Part: sArg(a, "part"), Style: sArg(a, "style"), Link: sArg(a, "link")}),
 				"call design_read with the chapter sections you need", nil
 		}},
-	{tool: Tool{"design_read", "Read design text. Each ref can be a chapter name (vision), a file path (design/foundation/vision.md), a chapter title, or chapter#heading. Returns the smallest text for each ref with its version; refs that match nothing come back in not_found with suggestions. Example: {\"refs\": [\"vision\", \"work-items#atomic-claim\"]}",
+	{tool: Tool{"design_read", "Read design text. Each ref can be a chapter name (vision), a file path (design/vision/vision.md), a chapter title, or chapter#heading. Returns the smallest text for each ref with its version; refs that match nothing come back in not_found with suggestions. Example: {\"refs\": [\"vision\", \"work-breakdown#atomic-claim\"]}",
 		obj(map[string]any{"refs": map[string]any{"type": "array", "items": map[string]any{"type": "string"}, "description": "chapter names, paths, titles or chapter#heading"},
 			"detail": map[string]any{"type": "string", "enum": []string{"summary", "full"}, "description": "summary returns only chapter summaries"}}, "refs")},
 		run: func(ctx context.Context, t *Tools, a map[string]any, _ string) (any, string, error) {
@@ -133,7 +133,7 @@ var defs = []def{
 			})
 			return res, writeHint(res), err
 		}},
-	{tool: Tool{"design_create", "Create a new design chapter. path is relative to design/, for example foundation/vision.md: part/name.md, lowercase, no numbers. The chapter ID comes from the file name, the title from the '# Title' heading, and the part from the folder. maid adds the chapter to design/index.md, which holds the reading order. Read the style section in design/specification/styles.md before you write the body.",
+	{tool: Tool{"design_create", "Create a new design chapter. path is relative to design/, for example vision/vision.md: part/name.md, lowercase, no numbers. The chapter ID comes from the file name, the title from the '# Title' heading, and the part from the folder. maid adds the chapter to design/index.md, which holds the reading order. Read the style section in design/brand/content-style.md before you write the body.",
 		obj(map[string]any{"path": str("part/name.md"),
 			"style":   map[string]any{"type": "string", "enum": []string{"ste", "ears", "sbvr-se", "gherkin", "ace"}},
 			"summary": str("at most 60 words"), "links": map[string]any{"type": "array", "items": map[string]any{"type": "string"}},

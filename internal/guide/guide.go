@@ -1,5 +1,5 @@
 // Package guide derives the current phase and builds the maid_next response.
-// See design/method/phases.md.
+// See design/delivery/phases.md.
 package guide
 
 import (
@@ -12,7 +12,7 @@ import (
 	"github.com/consoleillusion/maid/internal/work"
 )
 
-// Next is the maid_next response (design/implementation/interfaces.md).
+// Next is the maid_next response (design/architecture/interfaces.md).
 type Next struct {
 	Phase    string        `json:"phase"`
 	Step     string        `json:"step"`
@@ -97,7 +97,7 @@ func designNext(ds *design.Store, items []tasks.WorkItem) Next {
 			Tools: []string{"design_create", "design_check"}, DoneWhen: []string{"design/ contains a vision chapter with at least one goal and one non-goal"},
 			AskUser: []string{"What is this project for, and what is out of scope?"},
 			Calls: []Call{{Tool: "design_create", When: "after the user answers; replace the goal and non-goal text with theirs",
-				Arguments: map[string]any{"path": "foundation/vision.md", "style": "ste",
+				Arguments: map[string]any{"path": "vision/vision.md", "style": "ste",
 					"summary": "Why the project exists and what it must and must not do.",
 					"body":    "# Vision\n\n## Goals\n\n### <goal name>\n<one or two sentences>\n\n## Non-goals\n\n### <non-goal name>\n<one or two sentences>\n"}}},
 		}
@@ -119,7 +119,7 @@ func designNext(ds *design.Store, items []tasks.WorkItem) Next {
 			Tools: []string{"work_plan"}, DoneWhen: []string{"each requirement is linked to a work item"},
 			Calls: []Call{{Tool: "work_plan", When: "with one item for each small piece of work",
 				Arguments: map[string]any{"plan": map[string]any{"items": []map[string]any{{
-					"key": "short-key", "title": "What the item delivers", "implements": []string{"work-items#atomic-claim"},
+					"key": "short-key", "title": "What the item delivers", "implements": []string{"work-breakdown#atomic-claim"},
 					"criteria":         "Scenario: <behaviour>\n  Given <state>\n  When <action>\n  Then <result>",
 					"acceptance_tests": []map[string]any{{"file": "pkg/thing_test.go", "names": []string{"TestThing"}}},
 					"owns":             []string{"pkg/thing.go"}}}}}}},

@@ -18,6 +18,7 @@
 #let code-fill = if dark { rgb("#292929") } else { luma(245) }
 #let link-colour = if dark { rgb("#8ab4f8") } else { rgb("#1f4e8c") }
 #let page-fill = if dark { rgb("#222222") } else { rgb("#fafafa") }
+#let part-fade = if dark { 5% } else { 15% }
 #let keyword-colour = if dark { rgb("#c792ea") } else { rgb("#7b3f98") }
 #let string-colour = if dark { rgb("#a5d6a7") } else { rgb("#2e7d32") }
 #let number-colour = if dark { rgb("#ffcc80") } else { rgb("#b26a00") }
@@ -195,7 +196,7 @@
       background: if part-image [
         #box(width: 100%, height: 100%)[
           #image("./part_image.png", width: 100%, height: 100%, fit: "cover")
-          #place(top + left)[#rect(width: 100%, height: 100%, fill: page-fill.transparentize(10%))]
+          #place(top + left)[#rect(width: 100%, height: 100%, fill: page-fill.transparentize(part-fade))]
         ]
       ],
     )[

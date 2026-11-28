@@ -14,9 +14,25 @@
 #let ink = if dark { rgb("#eeeeee") } else { rgb("#000000") }
 #let muted = if dark { rgb("#aaaaaa") } else { luma(90) }
 #let stroke-colour = if dark { rgb("#555555") } else { luma(180) }
-#let code-fill = if dark { rgb("#333333") } else { luma(245) }
+#let code-fill = if dark { rgb("#292929") } else { luma(245) }
 #let link-colour = if dark { rgb("#8ab4f8") } else { rgb("#1f4e8c") }
-#let page-fill = if dark { rgb("#222222") } else { white }
+#let page-fill = if dark { rgb("#222222") } else { rgb("#fafafa") }
+#let keyword-colour = if dark { rgb("#c792ea") } else { rgb("#7b3f98") }
+#let string-colour = if dark { rgb("#a5d6a7") } else { rgb("#2e7d32") }
+#let number-colour = if dark { rgb("#ffcc80") } else { rgb("#b26a00") }
+#let comment-colour = if dark { rgb("#9aa0a6") } else { rgb("#6b7280") }
+
+// A theme in tmTheme form gives raw blocks readable colours in both modes.
+#let code-theme = bytes(
+  "<?xml version='1.0' encoding='UTF-8'?>" +
+  "<plist version='1.0'><dict><key>settings</key><array>" +
+  "<dict><key>settings</key><dict><key>foreground</key><string>" + ink.to-hex() + "</string></dict></dict>" +
+  "<dict><key>scope</key><string>comment</string><key>settings</key><dict><key>foreground</key><string>" + comment-colour.to-hex() + "</string></dict></dict>" +
+  "<dict><key>scope</key><string>string,quoted</string><key>settings</key><dict><key>foreground</key><string>" + string-colour.to-hex() + "</string></dict></dict>" +
+  "<dict><key>scope</key><string>constant.numeric</string><key>settings</key><dict><key>foreground</key><string>" + number-colour.to-hex() + "</string></dict></dict>" +
+  "<dict><key>scope</key><string>keyword,storage.type,storage.modifier</string><key>settings</key><dict><key>foreground</key><string>" + keyword-colour.to-hex() + "</string></dict></dict>" +
+  "</array></dict></plist>"
+)
 
 // Remove a leading YAML frontmatter block.
 #let strip-frontmatter(s) = {
@@ -72,6 +88,7 @@
 // The breadcrumb names the design, the current part and the current chapter in lowercase.
 #let breadcrumb-part = state("breadcrumb-part", "")
 #let breadcrumb-chapter = state("breadcrumb-chapter", "")
+#let chapter-style = state("chapter-style", "")
 #let chapter-title(path) = {
   let m = read(path).match(regex("(?m)^# +(.+?)\\s*$"))
   if m == none { path } else { m.captures.at(0) }
@@ -100,15 +117,30 @@
 #set document(title: title)
 #set text(font: sans, size: 10.5pt, lang: "en", fill: ink)
 #show raw: set text(font: mono, size: 9pt)
-#set par(justify: false, leading: 0.85em, spacing: 1.4em)
+#set raw(theme: code-theme)
+#set par(justify: false, leading: 0.8em, spacing: 1em)
 // Only parts have numbers, in roman numerals; chapters and sections have none.
 #set heading(numbering: none)
 #show heading: set text(weight: "semibold")
-#show heading.where(level: 1): it => { pagebreak(weak: true); v(1.2em); text(26pt, it); v(1.4em) }
-#show heading.where(level: 2): it => { v(1.6em); text(16pt, it); v(0.8em) }
-#show heading.where(level: 3): it => { v(1.2em); text(12pt, it); v(0.5em) }
-#set list(indent: 1.2em, body-indent: 0.6em, spacing: 0.5em)
-#set enum(indent: 1.2em, body-indent: 0.6em, spacing: 0.5em)
+#show heading.where(level: 1): it => { pagebreak(weak: true); v(1.2em); text(26pt, it); v(1.2em) }
+#show heading.where(level: 2): it => context {
+  v(1.4em)
+  let label = chapter-style.get()
+  box[
+    #text(16pt, weight: "semibold", it.body)
+    #if label != "" {
+      h(0.5em)
+      text(9pt, fill: muted)[(#label)]
+    }
+  ]
+  v(0.7em)
+}
+#show heading.where(level: 3): it => { v(1em); text(12pt, it); v(0.45em) }
+#show heading.where(level: 4): it => { v(0.8em); text(10.5pt, weight: "semibold", it); v(0.35em) }
+// A tight list uses paragraph leading between items, so wrapped lines and
+// following items have the same gap.
+#set list(indent: 1.2em, body-indent: 0.6em, spacing: auto)
+#set enum(indent: 1.2em, body-indent: 0.6em, spacing: auto)
 #show table: set text(size: 9.5pt)
 #set table(stroke: 0.5pt + stroke-colour, inset: 8pt)
 #show table.cell.where(y: 0): set text(weight: "semibold")
@@ -161,10 +193,8 @@
       label-prefix: path + ":",
       scope: (link: chapter-link(dir), image: chapter-image(dir)),
     )
+    chapter-style.update(if "style" in meta { str(meta.style) } else { "" })
     [#metadata(path)#label(path)]
     body
-    if meta != none and "status" in meta {
-      align(right, text(8.5pt, fill: muted)[Status: #meta.status])
-    }
   }
 }

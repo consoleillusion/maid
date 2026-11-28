@@ -1,12 +1,10 @@
 ---
-status: accepted
 style: ears
-owner: paul
 summary: >
   What a work item contains, how agents claim it, how leases and escalation
   work, and what maid puts in the context packet that a build agent receives.
   Read this before you plan or take work.
-links: [phases, acceptance, architecture, acceptance-tests-first, beads-task-store]
+links: [phases, acceptance, architecture]
 ---
 
 # Work items, claims and context packets
@@ -17,7 +15,7 @@ links: [phases, acceptance, architecture, acceptance-tests-first, beads-task-sto
 |---|---|---|
 | `id` | yes | Assigned by the task store. |
 | `title` | yes | One line. |
-| `implements` | yes | Section paths in the design, such as `acceptance#atomic-claim`. |
+| `implements` | yes | Section paths in the design, such as `acceptance#accept`. |
 | `acceptance_tests` | yes | Test IDs or test paths. Written before any attempt. |
 | `owns` | yes | File path patterns that this work item can change. |
 | `reads` | no | File path patterns that the agent can read but not change. |
@@ -27,6 +25,12 @@ links: [phases, acceptance, architecture, acceptance-tests-first, beads-task-sto
 | `criteria` | for `code` | Gherkin scenarios written by the design agent. |
 | `tests_for` | for `tests` | The `code` work item whose acceptance tests this item writes. |
 | `status` | yes | `open`, `claimed`, `submitted`, `accepted`, `rejected`, `escalated`, `closed`. |
+
+## Test authors
+
+The design agent writes short Gherkin scenarios. A test agent writes failing tests from those scenarios. A different build agent implements the work item.
+
+The implementer does not define its own acceptance. A cheap agent writes the test volume from precise scenarios. Independence comes from the separation of agents, not from the size of the model. A test that passes a wrong implementation is not caught mechanically. Scenario tags and rigorous review reduce this risk.
 
 ## Requirements
 

@@ -1,30 +1,51 @@
 ---
-status: accepted
 style: ste
-owner: paul
 summary: >
-  How maid's own code is written, tested and committed. These are the rules for
-  agents that build maid. They are not the defaults that maid applies to other
-  projects; those are in profiles.
-links: [go, stdlib-only, profiles]
+  The language, libraries, coding style and branding that maid uses. These are
+  the rules for agents that build maid. They are not the defaults that maid
+  applies to other projects; those are in profiles.
+links: [constraints, profiles, format, architecture]
 ---
 
 # Engineering conventions for maid
 
-## Language and tools
+## Languages
+
+maid is written in Go. The build produces static binaries for Linux, macOS and Windows with `CGO_ENABLED=0`.
+
+Installing maid in a project shall take one binary and one MCP configuration entry. maid shall not need the runtime of the target project.
+
+Go gives simple concurrency. Beads, Dolt, Forgejo and Windshift are written in Go. The official Go MCP SDK supports stdio, streamable HTTP, elicitation and list-changed notifications.
 
 | Item | Rule |
 |---|---|
 | Language | Go. maid builds and passes its tests with the two newest Go releases, as Go's release policy supports. |
 | Module path | `github.com/consoleillusion/maid` |
+| Target runtime | Not required in the project that installs maid. |
+
+## Libraries
+
+maid uses a library when it removes code that maid would otherwise maintain. Each dependency needs a clear reason and a MIT-compatible license. Checksum verification stays on. All shared components stay behind package boundaries, so an adapter can replace them.
+
+| Component | Current library or tool | Target |
+|---|---|---|
+| MCP | `internal/mcp`: JSON-RPC 2.0 over stdio, tools only | The official Go MCP SDK adds resources, prompts, elicitation and streamable HTTP. |
+| Frontmatter | `internal/frontmatter`: the YAML subset that design files use | A full YAML parser. |
+| State | `internal/state`: JSON files in `.maid/` with `flock` | SQLite. |
+| Tasks | The `bd` CLI with JSON output behind the task port | A Beads library when its embedding API and pure-Go build are stable. |
+| Git | The `git` CLI. Do not use a Go git library. | Unchanged. |
+| Tools | Commands configured in `maid.json` | Defaults selected by a design profile. |
+
+Beads can be built without cgo with the `gms_pure_go` tag. Its library-embedding surface is still experimental, so the task port calls the `bd` CLI. Some validators, for example APE for ACE, are external programs.
+
+## Coding style
+
+| Item | Rule |
+|---|---|
 | Formatter | `gofmt` |
 | Linter | `golangci-lint` with the configuration in the repository |
 | Tests | `go test ./...` |
-| Dependencies | The Go standard library only, until a decision adds a module. |
-| Git | Call the `git` CLI. Do not use a Go git library. |
-| MCP | `internal/mcp`, stdio and tools only. The official Go SDK replaces it when HTTP or elicitation is needed. |
-
-## Code
+| Dependencies | Recorded in `go.mod`. Verify checksums and keep licenses compatible with MIT. |
 
 1. Start each function body with a comment line `// Purpose: <one sentence>`.
 2. Keep functions small. One function does one thing.
@@ -41,6 +62,25 @@ func ReadyItems(ctx context.Context, store TaskPort) ([]WorkItem, error) {
 	return store.Ready(ctx, Filter{})
 }
 ```
+
+## Branding
+
+The name of the tool is `maid`. It is always lowercase in text, file names and commands.
+
+| Item | Light mode | Dark mode |
+|---|---|---|
+| Page background | `#fafafa` | `#222222` |
+| Text | `#000000` | `#eeeeee` |
+| Code background | `#f5f5f5` | `#292929` |
+| Link | `#1f4e8c` | `#8ab4f8` |
+| Border | `luma(180)` | `#555555` |
+| Muted text | `luma(90)` | `#aaaaaa` |
+
+The sans font list starts with Inter. The mono font list starts with JetBrains Mono. Fallbacks cover Linux, macOS and Windows.
+
+Syntax highlighting shall use theme colours that are readable on both page backgrounds. The light theme uses dark keywords, strings and numbers. The dark theme uses light keywords, strings and numbers. Comments stay muted in both themes.
+
+The PDF title page places the title at the bottom-left margin. When `design/cover_image.png` exists, the image fills the page width behind the title. The format chapter specifies the layout.
 
 ## Commits
 

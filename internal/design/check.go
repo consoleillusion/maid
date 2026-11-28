@@ -22,7 +22,7 @@ type Finding struct {
 
 // RequiredFields are the frontmatter fields every chapter must have.
 // ID, title and part come from the path and the level-1 heading, not frontmatter.
-var RequiredFields = []string{"style", "owner", "summary", "links"}
+var RequiredFields = []string{"style", "summary", "links"}
 
 const maxSummaryWords = 60
 

@@ -1,6 +1,5 @@
 ---
 style: ears
-owner: paul
 summary: >
   The tools and server instructions that maid exposes to agents, and the
   contract of maid_next. Tools are the baseline. Resources, prompts,
@@ -28,10 +27,9 @@ maid has no roles. Any agent can call any tool and take any work item. `maid_nex
 
 | Tool | Input | Output |
 |---|---|---|
-| `design_create` | `path`, `style`, `summary`, `body`, `links?`, `owner?` | Created draft chapter and index entry. |
+| `design_create` | `path`, `style`, `summary`, `body`, `links?` | Created draft chapter and index entry. |
 | `design_write` | `ref` (`chapter#heading`), `content`, `base_version`, `reason` | New version, or a conflict with the current text. Any chapter can be written. |
 | `design_append` | `chapter`, `content`, `reason` | Added section. Any chapter can be changed. |
-| `design_propose` | `chapter`, `title`, `content`, `agent?` | Optional proposal section. |
 | `work_plan` | work items and dependencies | Created work items. |
 
 ### Build and verify phases
@@ -69,7 +67,6 @@ Prompts are a target. The implemented server exposes tools over stdio only.
 |---|---|
 | `scaffold-design` | Start the bootstrap and intent phases with the user. |
 | `pick-up-work` | Claim a work item and follow the build loop. |
-| `review-proposals` | Review open proposals. |
 
 ## Requirements
 

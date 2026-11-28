@@ -10,13 +10,13 @@ import (
 	"github.com/consoleillusion/maid/internal/style"
 )
 
-const indexHead = "---\nstyle: ste\nowner: paul\nsummary: Reading order.\nlinks: []\n---\n\n# Design\n\nThe design.\n\n"
+const indexHead = "---\nstyle: ste\nsummary: Reading order.\nlinks: []\n---\n\n# Design\n\nThe design.\n\n"
 
 func chapterText(id, part string) string {
 	// Purpose: build a minimal valid chapter; id and part come from the path.
 	_ = id
 	_ = part
-	return "---\nstyle: ste\nowner: paul\nsummary: S.\nlinks: []\n---\n\n# T\n\nText.\n"
+	return "---\nstyle: ste\nsummary: S.\nlinks: []\n---\n\n# T\n\nText.\n"
 }
 
 func createChapter(t *testing.T, root, path, id, title string) error {

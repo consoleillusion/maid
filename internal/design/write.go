@@ -60,7 +60,6 @@ type ChapterSpec struct {
 	ID      string   `json:"id,omitempty"`    // ignored; derived from Path
 	Title   string   `json:"title,omitempty"` // ignored; derived from Body
 	Style   string   `json:"style"`
-	Owner   string   `json:"owner"`
 	Summary string   `json:"summary"`
 	Links   []string `json:"links"`
 	Body    string   `json:"body"`
@@ -87,16 +86,12 @@ func (s *Store) CreateChapter(c ChapterSpec) (WriteResult, error) {
 	if _, err := os.Stat(full); err == nil {
 		return WriteResult{}, fmt.Errorf("%s exists", c.Path)
 	}
-	owner := c.Owner
-	if owner == "" {
-		owner = "user"
-	}
 	links := "[]"
 	if len(c.Links) > 0 {
 		links = "[" + strings.Join(c.Links, ", ") + "]"
 	}
-	text := fmt.Sprintf("---\nstyle: %s\nowner: %s\nsummary: >\n  %s\nlinks: %s\n---\n\n%s\n",
-		c.Style, owner, strings.ReplaceAll(strings.TrimSpace(c.Summary), "\n", "\n  "),
+	text := fmt.Sprintf("---\nstyle: %s\nsummary: >\n  %s\nlinks: %s\n---\n\n%s\n",
+		c.Style, strings.ReplaceAll(strings.TrimSpace(c.Summary), "\n", "\n  "),
 		links, strings.TrimRight(c.Body, "\n"))
 	if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
 		return WriteResult{}, err

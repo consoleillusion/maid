@@ -1,11 +1,10 @@
 ---
 style: ears
-owner: paul
 summary: >
   How design/ is organised into parts and chapters, how chapters are written,
   and which writing standards maid validates. Defines the frontmatter, write
   rules and style registry that every chapter must follow.
-links: [styles, chapters-and-styles]
+links: [styles]
 ---
 
 # Design format and styles
@@ -27,13 +26,11 @@ design/
     <chapter-name>.md
   implementation/
     <chapter-name>.md
-  decisions/
-    <decision-name>.md
 ```
 
 Part and chapter names are lowercase words joined by hyphens. They do not contain position numbers. The order of the parts and chapters is the order in `index.md`.
 
-`index.md` holds only information that no other file holds: the design title and the reading order. It has no frontmatter. Styles, owners, summaries and links stay in the frontmatter of each file. Chapter names come from file names and titles from level-1 headings. The part comes from the folder name.
+`index.md` holds only information that no other file holds: the design title and the reading order. It has no frontmatter. Styles, summaries and links stay in the frontmatter of each file. Chapter names come from file names and titles from level-1 headings. The part comes from the folder name.
 
 Projects that use maid use the same structure.
 
@@ -45,7 +42,7 @@ A chapter covers one area of the project. A chapter can be 1 to 20 pages. An age
 The design store shall contain each chapter as exactly one Markdown file at `design/<part>/<chapter>.md`, where the part and chapter names are lowercase, hyphenated and do not start with a digit.
 
 ### Frontmatter
-Each chapter shall start with YAML frontmatter that contains the fields `status`, `style`, `owner`, `summary` and `links`.
+Each chapter shall start with YAML frontmatter that contains the fields `style`, `summary` and `links`.
 
 ### Chapter identity
 The name of a chapter shall come from its file name, and its title shall come from its level-1 heading.
@@ -65,11 +62,8 @@ Where a chapter contains a fenced code block with a language tag that is a regis
 ### Addressable sections
 The design store shall make each level-2 and level-3 heading addressable as `<chapter>#<heading slug>`.
 
-### Status values
-The `status` field of a chapter shall have one of these values: `stub`, `draft`, `review`, `accepted`, `superseded`.
-
 ### Write rule
-maid shall accept a direct write to a chapter from any agent, whatever the status of the chapter.
+maid shall accept a direct write to a chapter from any agent.
 
 ### Version check
 When maid receives a write to a section, maid shall reject the write if the section changed after the version that the writer read.
@@ -95,14 +89,32 @@ When an agent creates a chapter, maid shall add the path of the chapter to `desi
 ### PDF build
 The PDF build script shall create one light-mode PDF and one dark-mode PDF from the design with Typst.
 
+### Single build script
+The repository PDF build script shall run the PDF build script that maid installs.
+
+### One copy of build logic
+The PDF build logic shall exist in exactly one shell script.
+
 ### PDF contents
 The file `design/index.typ` shall read the title and the reading order from `design/index.md`, start a part at each new part folder, number only the parts with roman numerals, include each chapter with the cmarker package, use a sans-serif font, and start with a title page that shows the title at the bottom left.
 
 ### Dark mode
-The dark-mode PDF shall use `#222222` as its page background and light text.
+The dark-mode PDF shall use `#222222` as its page background, `#292929` as the code-block background and light text.
+
+### Light mode
+The light-mode PDF shall use `#fafafa` as its page background, `#f5f5f5` as the code-block background and dark text.
+
+### Branding
+The PDF shall use the palette in `implementation/conventions.md#branding`. The design title shall be lowercase.
+
+### Syntax highlighting
+The PDF shall colour keywords, strings, numbers and comments in code blocks. The colours shall be readable on both the light page background and the dark page background.
 
 ### Cover image
-When `design/cover_image.png` exists, the title page shall show that image above the title; otherwise the title page shall leave the cover area blank.
+When `design/cover_image.png` exists, the title page shall show that image centred at full page width behind the title; otherwise the title page shall leave the cover area blank.
+
+### Cover image overflow
+When the cover image is taller than the page, the title page shall clip the bottom of the image at the page edge.
 
 ### Release asset
 When a release is published with a tag of the form `v<major>.<minor>.0`, the release workflow shall attach the dark-mode PDF to that release.
@@ -128,6 +140,27 @@ The PDF footer shall show `Contents` as the chapter title on the contents page.
 ### Chapter page breaks
 The PDF shall start each chapter on a new page.
 
+### Chapter title style
+The PDF shall show the chapter style in brackets in small type at the end of each chapter title.
+
+### Paragraph spacing
+The PDF shall set paragraph leading to 0.8em and paragraph spacing to 1em.
+
+### List spacing
+The PDF shall use paragraph leading as the spacing between items of a tight list.
+
+### Heading spacing
+The PDF shall place 1.4em before a chapter title and 0.7em after it.
+
+### Section heading spacing
+The PDF shall place 1em before a section heading and 0.45em after it.
+
+### Subsection heading spacing
+The PDF shall place 0.8em before a subsection heading and 0.35em after it.
+
+### Block spacing
+The PDF shall separate code blocks and tables from surrounding text with at least 1em of space.
+
 ### Installed template
 maid shall create the same breadcrumb template in every project that it installs.
 
@@ -145,7 +178,6 @@ The design store shall not load `design/index.md` as a chapter.
 | Field | Type | Meaning |
 |---|---|---|
 | `style` | string | A style from the style registry. |
-| `owner` | string | The person who owns the chapter. |
 | `summary` | string | At most 60 words. What the chapter covers and who needs it. |
 | `links` | list | Names of related chapters and sections. |
 
@@ -197,37 +229,3 @@ An EARS requirement is the first paragraph after a requirement heading. The `<sy
 | Optional feature | Where `<feature>`, the `<system>` shall `<response>`. |
 | Complex | A combination of the keywords above, in the order Where, While, When or If. |
 
-## Proposal: Title page layout and lowercase breadcrumbs
-
-status: proposed · by opencode · 2026-11-28
-
-### Lowercase breadcrumb
-The PDF footer shall show the design title, part name and chapter title in lowercase.
-
-### Cover image background
-When `design/cover_image.png` exists, the title page shall show that image centred at full page width behind the title.
-
-### Cover image overflow
-When the cover image is taller than the page, the title page shall clip the bottom of the image at the page edge.
-
-### Title position
-The title page shall place the title at the bottom-left page margin.
-
-### Single build script
-The repository PDF build script shall run the PDF build script that maid installs.
-
-### One copy of build logic
-The PDF build logic shall exist in exactly one shell script.
-
-## Proposal: PDF spacing
-
-status: proposed · by opencode · 2026-11-28
-
-### Paragraph spacing
-The PDF shall set paragraph leading to 0.85em and paragraph spacing to 1.4em.
-
-### Heading spacing
-The PDF shall place 1.6em before a level-2 heading and 0.8em after it.
-
-### Block spacing
-The PDF shall separate code blocks and tables from surrounding text with at least 1em of space.

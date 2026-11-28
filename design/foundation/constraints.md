@@ -1,12 +1,10 @@
 ---
-status: accepted
 style: ste
-owner: paul
 summary: >
   Fixed constraints on how maid is built and run, and the assumptions that the
   design depends on. Each assumption names the evidence that would make it
   false.
-links: [vision, go, pull-model, beads-task-store]
+links: [vision, conventions, architecture]
 ---
 
 # Constraints and assumptions

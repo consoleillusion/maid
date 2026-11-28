@@ -1,11 +1,9 @@
 ---
-status: accepted
 style: ste
-owner: paul
 summary: >
   The milestones of maid, what each milestone delivers, and what is implemented
-  now. It defines the Beads task and Bun test structure for each area.
-links: [phases, work-items, acceptance, interfaces, stdlib-only]
+  now. It defines the Beads task and nested test structure for each area.
+links: [phases, work-items, acceptance, interfaces]
 ---
 
 # Roadmap
@@ -14,72 +12,89 @@ Each area shows where the project is now and where it must be. The tasks for an 
 
 ## Work and test structure
 
-The roadmap lists milestones and areas. Each area becomes one or more work units. A work unit has two Beads tasks. The `main` task implements the work unit. The `test` task writes its acceptance tests. The main task depends on the test task.
+The roadmap lists milestones and areas. Each area becomes one or more work units. A work unit has two Beads tasks.
+
+The `main` task implements the work unit. The `test` task writes its acceptance tests. The main task depends on the test task.
 
 Put the tests on the main branch before the main task becomes ready. Without tests, the work unit has no metric.
 
-Beads task IDs use the work unit name:
+Beads task IDs name the work unit and its role. A work unit `design-store` has the tasks `design-store-main` and `design-store-test`.
 
-```text
-milestone x
-  x1-main
-  x1-test
-  x2-main
-  x2-test
-milestone y
-  y1-main
-  y1-test
-  y2-main
-  y2-test
-milestone z
-  z1-main
-  z1-test
-  z2-main
-  z2-test
+```yaml
+milestone-1-design-tasks-and-merge-queue:
+  design-store-main:
+  design-store-test:
+  beads-adapter-main:
+  beads-adapter-test:
+  merge-queue-main:
+  merge-queue-test:
+milestone-2-score-and-trial:
+  score-reporting-main:
+  score-reporting-test:
+  metrics-adapters-main:
+  metrics-adapters-test:
+milestone-3-any-project:
+  profiles-main:
+  profiles-test:
+  mcp-extras-main:
+  mcp-extras-test:
 ```
 
-A tests task can contain subtests. Put each subtest under its tests task:
+A tests task can contain subtests. Put each subtest under its tests task. Name each subtest for the behaviour that it checks.
 
-```text
-milestone x
-  x1-test
-    x1-a
-    x1-b
-    x1-c
+```yaml
+milestone-1-design-tasks-and-merge-queue:
+  design-store-test:
+    loads chapters:
+    checks frontmatter:
+    writes a chapter:
+  beads-adapter-test:
+    claims one item atomically:
+    exports tasks to git:
 ```
 
-Bun runs tests with JavaScript or TypeScript. Call `bun test`. Import `describe`, `it` and `expect` from `bun:test`. Use nested `describe` blocks for the milestone and the task. Use `it` for each subtest. The name `test` is an alias of `it`.
+Use the test runner of the project. Give the hierarchy one level for the milestone, one level for the tests task and one level for each subtest. Name each level with the Beads task ID or the subtest name.
 
-Each tests task owns one file. The outer `describe` names the milestone. The inner `describe` names the task. Each `it` names a subtest. This shape keeps the Bun hierarchy equal to the roadmap:
+Where the runner supports nested groups, use this hierarchy. Where it does not, put the milestone and task names in each test title.
+
+Bun is one example. Bun runs tests with JavaScript or TypeScript. Call `bun test`. Import `describe`, `it` and `expect` from `bun:test`.
+
+Nested `describe` blocks name the milestone and the tests task. Each `it` names a subtest. The name `test` is an alias of `it`.
+
+Each tests task owns one file. The outer block names the milestone. The inner block names the tests task. Each leaf test names a subtest. This example keeps the Bun hierarchy equal to the roadmap:
 
 ```typescript
 import { describe, it, expect } from "bun:test";
 
-describe("milestone x", () => {
-  describe("x1", () => {
-    it("x1-a", () => {
+describe("milestone 1: design, tasks and merge queue", () => {
+  describe("design-store-test", () => {
+    it("loads chapters", () => {
       expect(true).toBe(true);
     });
 
-    it("x1-b", () => {
+    it("checks frontmatter", () => {
       expect(true).toBe(true);
     });
 
-    it("x1-c", () => {
+    it("writes a chapter", () => {
       expect(true).toBe(true);
     });
   });
 
-  describe("x2", () => {
-    it("x2-a", () => {
+  describe("beads-adapter-test", () => {
+    it("claims one item atomically", () => {
+      expect(true).toBe(true);
+    });
+
+    it("exports tasks to git", () => {
       expect(true).toBe(true);
     });
   });
 });
 
-describe("milestone y", () => {
-  describe("y1", () => {
-    it("y1-a", () => {
+describe("milestone 2: score and trial", () => {
+  describe("score-reporting-test", () => {
+    it("scores a passing attempt", () => {
       expect(true).toBe(true);
     });
   });
@@ -100,7 +115,7 @@ describe("milestone y", () => {
 | Task list | `maid_next` returns a phase, a step, ready-to-run calls and every ready task | Same |
 | Plain prompts | Server instructions tell agents to call `maid_next` whenever the user asks for work | Same |
 | MCP server | stdio and tools | Same |
-| Approval | Agents accept chapters directly; no approver is recorded | Same |
+| Chapter edits | Agents change chapters directly; no status or approver is recorded | Same |
 
 ## Milestone 2: score and trial
 

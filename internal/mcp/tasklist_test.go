@@ -17,7 +17,6 @@ const tasklistIndex = `---
 id: index
 title: Design
 style: ste
-owner: paul
 summary: Reading order.
 links: []
 ---
@@ -36,7 +35,6 @@ id: vision
 title: Vision
 part: foundation
 style: ste
-owner: paul
 summary: Why.
 links: []
 ---

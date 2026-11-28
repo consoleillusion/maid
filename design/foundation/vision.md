@@ -1,11 +1,9 @@
 ---
-status: accepted
 style: ste
-owner: paul
 summary: >
   Why maid exists, what it must achieve, what it must not do, and how we
   measure success. Read this first. Every other chapter must agree with it.
-links: [glossary, constraints, phases, pull-model, merge-queue, acceptance-tests-first]
+links: [glossary, constraints, phases, architecture, acceptance, work-items]
 ---
 
 # Vision and scope
@@ -37,8 +35,8 @@ The design is the source of truth. All agents and all humans read the same desig
 ## Goals
 
 - **Guided progression:** When an agent connects to maid, maid tells the agent the current phase, the next step and the context to read.
-- **Design as the source of truth:** The design in `design/` is the single specification of the project. The design spec is used to define the goals, libraries, formatting style of the code, audience, use, workflows. These are used to create the roadmap. The roadmap should be divided into milestones and milestones divided into tasks.  The tasks within this roadmap should be used to create Bead tasks. There can be multiple bead tasks per roadmap task. Once all the bead tasks corresponding to a roadmap task is completed. It can be marked completed within the roadmap. Tests must also be written so that there can be an objective measure of what it means to complete a task, but the tests should not be written in the roadmap as its more of an implementation and not a design spec. Tests should be written in the `./spec` folder. If the language allows it, docs and diagrams generated from code can be placed in the `./docs` folder. so the flow is from `./design` to `./src` `./docs` with `beads` being used to define the tasks and `./spec` being used to define the task
-- **Any amount of input:** The user can give as much or as little information as they want. The agent makes decisions the user does not wish to make. maid records each default as a decision that the user can change.
+- **Design as the source of truth:** The design in `./design` is the single specification of the project. It defines the goals, libraries, code style, audience, use and workflows. The roadmap divides the design into milestones and tasks. Each roadmap task becomes one or more Beads work items. Each work item has acceptance tests in `./spec`. The tests give an objective measure of completion. Tests stay out of the roadmap. Generated docs and diagrams from code can be placed in `./docs`. The flow runs from `./design` to `./src` and `./docs`, with Beads defining the work items and `./spec` defining the tests.
+- **Any amount of input:** The user can give as much or as little information as they want. The agent makes decisions the user does not wish to make. Maid presents the agent with the necessary templates and questions to generate the artifacts it needs to create the design spec. which is anything in the `./design` folder. Maid should present to the agent structured decisions. The agent may choose to pass the decision to the user through an elicitation method or it may not. 
 - **Cheap parallel implementation:** A large agent does the design and the decomposition. Smaller agents do the implementation, in parallel. The total cost is a fraction of the cost of a large agent alone.
 - **Mechanical acceptance:** maid accepts or rejects work by measurement, not by the opinion of an agent. The primary measure is tests. Secondary measures are lines of code, dependencies and benchmarks. 
 - **Modular context:** The design is divided into parts, chapters and sections. An agent can read one section without reading the rest.
@@ -67,5 +65,5 @@ The design is the source of truth. All agents and all humans read the same desig
 
 - **Few user prompts:** maid asks the user only for information that only the user has. It asks every question of a phase in one message. The design agent makes all other decisions and records them as decisions that the user can change. Each extra user turn costs the user time and costs an expensive model turn.
 - **Plain prompts:** The user asks the agent to work on the project in plain words. maid tells the agent which tasks are available. The user does not need special syntax.
-- **Guidance, not gates:** Metrics, formatting, tests, documentation and code graphs show agents what a successful commit is. They do not slow development. Code graphs help agents work with small parts of the code.
+- **Guidance:** Metrics, formatting, tests, documentation and code graphs show agents what a successful commit is. They do not slow development. Code graphs help agents work with small parts of the code.
 - **Any language:** maid measures any language with language-independent measures. Adapters add better measures for each language, a few languages first.

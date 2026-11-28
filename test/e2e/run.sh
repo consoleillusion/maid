@@ -26,7 +26,6 @@ setup() {
   cat > design/specification/calc.md <<'EOF'
 ---
 style: ears
-owner: e2e
 summary: Calc.
 links: []
 ---
@@ -39,7 +38,6 @@ EOF
   cat > design/specification/vision.md <<'EOF'
 ---
 style: ste
-owner: e2e
 summary: A calculator.
 links: []
 ---

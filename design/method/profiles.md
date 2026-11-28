@@ -1,13 +1,11 @@
 ---
-status: accepted
 style: ears
-owner: paul
 summary: >
   How maid fills decisions that the user does not make. Profiles are versioned
   sets of recommended defaults for stack, architecture, code style, tools,
   templates and score weights. The design agent can accept, customise or ignore
   a profile. Each choice becomes a decision record that the user can change.
-links: [scoring, format, styles, chapters-and-styles]
+links: [scoring, format, styles]
 ---
 
 # Profiles and default decisions

@@ -1,12 +1,10 @@
 ---
-status: accepted
 style: ste
-owner: paul
 summary: >
   The components of maid, the process model, where state is kept, and the task
   store port with its Beads adapter. Read this before you design or implement
   any component.
-links: [constraints, acceptance, work-items, go, pull-model, beads-task-store, stdlib-only]
+links: [constraints, acceptance, work-items, conventions]
 ---
 
 # Architecture and task store
@@ -42,10 +40,18 @@ Each MCP client starts its own maid process over stdio and uses tools. One share
 | Workspace manager | Creates and removes git worktrees and branches for attempts. |
 | Context packer | Builds the context packet for a claimed work item. |
 | Merge queue | Rebases, checks, tests and merges submissions. See the acceptance chapter. |
-| Tool runner | Runs the formatter, linter, test runner and metrics adapters that the decisions select. Parses their results into common formats. |
+| Tool runner | Runs the formatter, linter, test runner and metrics adapters that the profile selects. Parses their results into common formats. |
 | Scorer | Calculates the score from the tool runner results. |
 | State store | JSON files in `.maid/` with file locks. Holds attempts, test baselines, the queue lock and the activity log. A SQLite adapter can replace it. |
 | Reporter | Builds `maid status` output. |
+
+## Pull model
+
+maid is a pull-based MCP server. Each agent connects, calls `maid_next` and claims work. Parallel work comes from more agents. maid does not start agents.
+
+An MCP client cannot be started by a tool call. Starting agents needs API keys, cost limits and process control. Any MCP client works with the pull model. maid holds no API keys and cannot measure token cost. Agents can report cost when they submit.
+
+A user or a script starts N agents and points each at maid. Push can be added later as a separate component. Each client may start its own maid process, so all shared state must be safe for many processes.
 
 ## Process model
 
@@ -73,6 +79,12 @@ maid installs a small set of files in a new project. `design/index.typ` builds t
 - In v1, `maid serve` accepts connections only from the same machine. Agents on other machines are out of scope for v1.
 - The state store and the task store stay separate, so that the task port can use another adapter.
 
+## Task store choice
+
+The task store shall provide dependency-aware ready work, atomic claims and leases across many processes. maid uses Beads through the `bd` CLI behind a port. It does not build a task tracker and does not link Beads as a library.
+
+The spike showed that Beads supports dependencies, claims, reclaim and metadata, and works with many processes. Users install `bd` as well as maid. Each operation starts a process, and writes take about 0.45 seconds.
+
 ## Task store port
 
 The task port is a Go interface. maid code uses only the port. The adapter is replaceable.
@@ -91,11 +103,11 @@ The task port is a Go interface. maid code uses only the port. The adapter is re
 
 maid-specific fields (`implements`, `acceptance_tests`, `owns`, `reads`, `budget`, `kind`) are stored in a namespaced metadata object, `maid.*`.
 
-The `implements` field holds section paths in the design, such as `acceptance#merge-queue-acceptance`. It names the requirement by what it says, not by an assigned code.
+The `implements` field holds section paths in the design, such as `acceptance#accept`. It names the requirement by what it says, not by an assigned code.
 
 ## Beads adapter
 
-The adapter calls the `bd` CLI with `--json` and parses the result. It does not link Beads as a Go library. See the Beads decision.
+The adapter calls the `bd` CLI with `--json` and parses the result. It does not link Beads as a Go library. See the task store choice.
 
 | Port operation | Beads command |
 |---|---|

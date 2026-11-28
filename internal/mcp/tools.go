@@ -84,7 +84,7 @@ var defs = []def{
 			return ds.Index(design.Filter{Part: sArg(a, "part"), Style: sArg(a, "style"), Link: sArg(a, "link")}),
 				"call design_read with the chapter sections you need", nil
 		}},
-	{tool: Tool{"design_read", "Read design text. Each ref can be a chapter name (vision), a file path (design/foundation/vision.md), a chapter title, or chapter#heading. Returns the smallest text for each ref with its version; refs that match nothing come back in not_found with suggestions. Example: {\"refs\": [\"vision\", \"acceptance#atomic-claim\"]}",
+	{tool: Tool{"design_read", "Read design text. Each ref can be a chapter name (vision), a file path (design/foundation/vision.md), a chapter title, or chapter#heading. Returns the smallest text for each ref with its version; refs that match nothing come back in not_found with suggestions. Example: {\"refs\": [\"vision\", \"work-items#atomic-claim\"]}",
 		obj(map[string]any{"refs": map[string]any{"type": "array", "items": map[string]any{"type": "string"}, "description": "chapter names, paths, titles or chapter#heading"},
 			"detail": map[string]any{"type": "string", "enum": []string{"summary", "full"}, "description": "summary returns only chapter summaries"}}, "refs")},
 		run: func(ctx context.Context, t *Tools, a map[string]any, _ string) (any, string, error) {
@@ -137,10 +137,10 @@ var defs = []def{
 		obj(map[string]any{"path": str("part/name.md"),
 			"style":   map[string]any{"type": "string", "enum": []string{"ste", "ears", "sbvr-se", "gherkin", "ace"}},
 			"summary": str("at most 60 words"), "links": map[string]any{"type": "array", "items": map[string]any{"type": "string"}},
-			"body": str("Markdown body, starting with '# Title'"), "owner": str("person who owns the chapter"), "agent": agentProp}, "path", "style", "summary", "body")},
+			"body": str("Markdown body, starting with '# Title'"), "agent": agentProp}, "path", "style", "summary", "body")},
 		run: func(ctx context.Context, t *Tools, a map[string]any, agent string) (any, string, error) {
 			spec := design.ChapterSpec{Path: sArg(a, "path"), Style: sArg(a, "style"),
-				Owner: sArg(a, "owner"), Summary: sArg(a, "summary"), Links: lArg(a, "links"), Body: rawArg(a, "body")}
+				Summary: sArg(a, "summary"), Links: lArg(a, "links"), Body: rawArg(a, "body")}
 			res, err := t.Svc.DesignOp(ctx, agent, "create", "create chapter "+spec.Path, func(ds *design.Store) (design.WriteResult, error) {
 				return ds.CreateChapter(spec)
 			})

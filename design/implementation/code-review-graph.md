@@ -1,7 +1,5 @@
 ---
-status: accepted
 style: ears
-owner: paul
 summary: >
   Specifies installation of code-review-graph and its full tool surface inside maid's MCP server.
 links: [interfaces, architecture]

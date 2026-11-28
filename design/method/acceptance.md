@@ -1,12 +1,10 @@
 ---
-status: accepted
 style: ears
-owner: paul
 summary: >
   How maid decides to accept or reject a submission. Defines the merge queue,
   the checks it runs, the acceptance rule, protection of acceptance tests, and
   the rejection report that the build agent receives.
-links: [work-items, scoring, merge-queue, acceptance-tests-first]
+links: [work-items, scoring, architecture]
 ---
 
 # Acceptance and the merge queue
@@ -14,6 +12,12 @@ links: [work-items, scoring, merge-queue, acceptance-tests-first]
 ## Rule in one sentence
 
 A submission is accepted when, on top of the latest main branch, its acceptance tests pass, no previously passing test fails, its changes stay in its owned paths, and the configured checks pass.
+
+## Merge queue
+
+Many agents submit commits. Acceptance must be mechanical. A local merge queue rebases each submission on the latest main branch before it runs the tests. No forge or pull request is needed.
+
+The score does not accept. It ranks attempts that pass. A forge adapter can still open pull requests where a project requires them.
 
 ## Requirements
 
@@ -81,7 +85,7 @@ When the merge queue accepts or rejects a submission, maid shall record the work
 When maid runs the tests of an attempt, maid shall set the environment variables `MAID_ATTEMPT_ID`, `MAID_PORT_BASE` and `MAID_TMPDIR` to values that are unique to that attempt.
 
 ### Serial tests
-Where the project decisions mark a test suite as serial, maid shall not run that suite for two attempts at the same time.
+Where the project profile marks a test suite as serial, maid shall not run that suite for two attempts at the same time.
 
 ## Examples
 

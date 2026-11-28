@@ -23,7 +23,6 @@ func writeDesign(t *testing.T, files map[string]string) string {
 
 const goodChapter = `---
 style: ears
-owner: paul
 summary: Alpha chapter.
 links: [beta]
 ---
@@ -41,7 +40,6 @@ When a chapter changes, maid shall regenerate the index.
 
 const betaChapter = `---
 style: ste
-owner: paul
 summary: Beta chapter.
 links: []
 ---
@@ -72,7 +70,7 @@ func TestLoadIndexRead(t *testing.T) {
 	if ex[0].Text != "### Two\nWhen a chapter changes, maid shall regenerate the index." {
 		t.Fatalf("section text = %q", ex[0].Text)
 	}
-	if ex[1].Line != 10 {
+	if ex[1].Line != 9 {
 		t.Fatalf("section line = %d", ex[1].Line)
 	}
 	if ex[2].Text != "Beta chapter." {
@@ -85,7 +83,7 @@ func TestLoadIndexRead(t *testing.T) {
 
 func TestCheckFindsProblems(t *testing.T) {
 	// Purpose: report bad style, missing fields and broken links.
-	bad := "---\nstyle: klingon\nsummary: s\nlinks: [missing]\n---\n\nThis links to [x](nope.md).\n"
+	bad := "---\nstyle: klingon\nsummary: s\n---\n\nThis links to [x](nope.md).\n"
 	root := writeDesign(t, map[string]string{"01-a/alpha.md": goodChapter, "01-a/bad.md": bad})
 	s, err := Load(root)
 	if err != nil {
@@ -95,7 +93,7 @@ func TestCheckFindsProblems(t *testing.T) {
 	for _, f := range s.Check() {
 		got[f.Rule]++
 	}
-	want := map[string]int{"style-unknown": 1, "frontmatter": 1, "link": 3}
+	want := map[string]int{"style-unknown": 1, "frontmatter": 1, "link": 2}
 	for k, v := range want {
 		if got[k] != v {
 			t.Errorf("%s = %d, want %d (all %v)", k, got[k], v, got)

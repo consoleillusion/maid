@@ -1,7 +1,5 @@
 ---
-status: draft
 style: ste
-owner: paul
 summary: >
   The writing standards that chapters can declare, their rules, examples and
   validators. Read the card for a style before you write in that style.
@@ -11,6 +9,14 @@ links: [format]
 # Writing styles
 
 Each style below is registered in the design format. A chapter declares one style in its frontmatter. A fenced code block can declare another registered style with its language tag.
+
+## Style registry
+
+The design is a living specification of the whole project, not a record of each change. Parts group chapters by area. One chapter covers one area. Sections are addressable, so a context packet can include one section of a large chapter.
+
+Each chapter declares one style. An embedded block can declare another registered style. The starting styles are STE, EARS, SBVR Structured English and Gherkin. ACE is registered with advice-only enforcement. AGENTS.md is the entry point, because many agents read it already.
+
+Writers learn several styles. Style cards stay short. Importers for Spec Kit, Kiro or OpenSpec can be added later.
 
 ## Simplified Technical English
 
@@ -55,7 +61,7 @@ Each requirement has a heading and one sentence. The heading names the behaviour
 - Write at most two responses. Join two responses with "and" only when they must happen together. Otherwise write two requirements.
 - Make each requirement testable. Name a value or an observable result.
 - Use glossary terms.
-- Do not explain the reason in the requirement. Put the reason in the chapter text or in a decision.
+- Do not explain the reason in the requirement. Put the reason in the chapter text.
 
 ### Examples
 

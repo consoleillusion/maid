@@ -119,7 +119,7 @@ func designNext(ds *design.Store, items []tasks.WorkItem) Next {
 			Tools: []string{"work_plan"}, DoneWhen: []string{"each requirement is linked to a work item"},
 			Calls: []Call{{Tool: "work_plan", When: "with one item for each small piece of work",
 				Arguments: map[string]any{"plan": map[string]any{"items": []map[string]any{{
-					"key": "short-key", "title": "What the item delivers", "implements": []string{"acceptance#atomic-claim"},
+					"key": "short-key", "title": "What the item delivers", "implements": []string{"work-items#atomic-claim"},
 					"criteria":         "Scenario: <behaviour>\n  Given <state>\n  When <action>\n  Then <result>",
 					"acceptance_tests": []map[string]any{{"file": "pkg/thing_test.go", "names": []string{"TestThing"}}},
 					"owns":             []string{"pkg/thing.go"}}}}}}},

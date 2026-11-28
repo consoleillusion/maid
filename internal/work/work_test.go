@@ -15,7 +15,6 @@ import (
 
 const reqChapter = `---
 style: ears
-owner: paul
 summary: Calc.
 links: []
 ---

@@ -158,8 +158,8 @@ func TestNextGivesReadyCalls(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(n.Calls) == 0 || len(n.AskUser) == 0 {
-		t.Fatalf("no calls or questions: %+v", n)
+	if len(n.Calls) == 0 {
+		t.Fatalf("no calls: %+v", n)
 	}
 	first, _ := json.Marshal(n.Calls[0].Arguments)
 	r := tl.Call(ctx, n.Calls[0].Tool, first, "a")

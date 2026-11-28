@@ -1,12 +1,10 @@
 ---
-status: accepted
 style: ears
-owner: paul
 summary: >
   How maid calculates the 0-100 score of an attempt from tests, lines of code,
   dependencies, complexity and benchmarks. The score ranks passing attempts and
   sets the review band. It never replaces the acceptance rule.
-links: [acceptance, profiles, merge-queue]
+links: [acceptance, profiles]
 ---
 
 # Score

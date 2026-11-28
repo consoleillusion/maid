@@ -1,7 +1,5 @@
 ---
-status: accepted
 style: sbvr-se
-owner: paul
 summary: >
   The defined terms of maid and the business rules that connect them. Every
   chapter uses these terms with these meanings. If a term is not here, add it
@@ -24,7 +22,7 @@ Notation: **term** is a noun concept. _verb phrase_ is a fact type. Keywords are
 | **chapter** | one Markdown file in a **part** that covers one area of the **project**. |
 | **section** | a level-2 or level-3 heading in a **chapter**, with its content. |
 | **requirement** | a statement in a **chapter** that specifies a behaviour or a quality that the **project** must have. |
-| **decision** | a **chapter** in `design/decisions/` that records a choice, its context and its consequences. |
+| **decision** | a **section** that records a choice, its context and its consequences. |
 | **default decision** | a **decision** that maid makes from a **profile** because the user did not make the choice. |
 | **style** | a named writing standard, such as Simplified Technical English or EARS. |
 | **style card** | a **section** in `specification/styles.md` that describes a **style** for writers. |

@@ -1,6 +1,5 @@
 ---
 style: ears
-owner: paul
 summary: >
   The fixed progression that maid guides every project through, from bootstrap
   to verified code. Defines each phase, its outputs, its gate, the depth levels
@@ -17,7 +16,7 @@ links: [vision, work-items, acceptance, interfaces]
 | Bootstrap | design | project mode, depth, profile, `AGENTS.md`, `design/index.md` | Bootstrap gate |
 | Intent | design + user | vision, glossary, constraints | Intent gate |
 | Requirements | design | requirement chapters | Requirements gate |
-| Architecture | design | component chapters, decisions | Architecture gate |
+| Architecture | design | component chapters and choices | Architecture gate |
 | Interfaces | design | contracts and schemas | Interfaces gate |
 | Plan | design, then test | work items with acceptance criteria, then acceptance tests | Plan gate |
 | Build | build | accepted submissions | Build gate |
@@ -45,8 +44,8 @@ When the phase changes, the MCP server shall send a `tools/list_changed` notific
 ### Deterministic gates
 The MCP server shall evaluate each gate condition with a deterministic check, and shall not accept a statement from an agent as evidence that a condition is met.
 
-### Accepting chapters
-When an agent sets a chapter to accepted, maid shall accept the chapter if it has no check errors, and shall not ask for or record an approver.
+### Direct chapter edits
+The design store shall let an agent change any chapter directly. maid shall not record an approver or gate an edit on chapter status.
 
 ### Plan all work at once
 When the design agent plans, the design agent shall create work items for every accepted requirement that is not implemented, in one plan.
@@ -55,7 +54,7 @@ When the design agent plans, the design agent shall create work items for every 
 The design agent shall record a non-empty current state and a non-empty target state of each area side by side in the roadmap.
 
 ### No repeated questions
-When the user has answered a question or given an approval, maid shall record the answer in the design, and agents shall not ask it again.
+When the user has answered a question, maid shall record the answer in the design, and agents shall not ask it again.
 
 ### One message for all questions
 The MCP server shall instruct agents to ask the user every question of a step in one message.
@@ -104,7 +103,7 @@ The user selects a depth level during bootstrap. The depth level sets which sect
 |---|---|---|
 | sketch | prototypes | vision with one goal, a few requirements, no non-functional requirements, no contracts |
 | standard | most projects | all core chapters, contracts at component boundaries |
-| rigorous | high-risk work | standard, plus non-functional requirements, a threat model, and human approval at each gate and for each proposal |
+| rigorous | high-risk work | standard, plus non-functional requirements and a threat model |
 
 ### Raise the depth level
 When the user raises the depth level, maid shall report the new gaps through `maid_next` and shall not discard existing items.

@@ -127,6 +127,12 @@ func checkEARS(line int, s string) []Finding {
 
 var sbvrRule = regexp.MustCompile(`^It is (obligatory|prohibited|permitted|necessary|possible) that `)
 
+func sbvrTableHeader(cell string) bool {
+	// Purpose: skip the header and separator rows of a terms table.
+	t := strings.TrimSpace(cell)
+	return t == "Term" || strings.Trim(t, "-: ") == ""
+}
+
 // ValidateSBVR checks the rule keywords in the "Business rules" section and
 // the definition form in the "Terms" section.
 func ValidateSBVR(body string) []Finding {
@@ -143,6 +149,15 @@ func ValidateSBVR(body string) []Finding {
 		case strings.Contains(section, "rules") && strings.HasPrefix(t, "- "):
 			if !sbvrRule.MatchString(strings.TrimPrefix(t, "- ")) {
 				out = append(out, Finding{i + 1, "sbvr-rule-keyword", Error, "rule does not start with a rule keyword: " + clip(t)})
+			}
+		case section == "terms" && strings.HasPrefix(t, "|"):
+			cells := strings.Split(strings.Trim(t, "|"), "|")
+			term := strings.TrimSpace(cells[0])
+			if sbvrTableHeader(term) {
+				continue
+			}
+			if !strings.HasPrefix(term, "**") || !strings.HasSuffix(term, "**") {
+				out = append(out, Finding{i + 1, "sbvr-term-definition", Error, "term cell must contain a bold term: " + clip(t)})
 			}
 		case section == "terms" && t != "" && !strings.HasPrefix(t, "**"):
 			out = append(out, Finding{i + 1, "sbvr-term-definition", Error, "term definition must start with **term**: " + clip(t)})

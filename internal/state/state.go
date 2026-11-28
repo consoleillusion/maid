@@ -1,8 +1,7 @@
 // Package state keeps maid's local state in .maid/: attempts, the test
 // baseline, the merge queue lock and the activity log.
 //
-// v1 uses JSON files with file locks instead of SQLite, because maid is
-// built on the Go standard library only. The package is the
+// v1 uses JSON files with file locks instead of SQLite. The package is the
 // state store port; a SQLite adapter can replace it.
 package state
 

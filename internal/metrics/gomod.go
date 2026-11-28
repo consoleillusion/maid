@@ -1,5 +1,5 @@
 // Package metrics turns project files into score inputs.
-// See design/method/scoring.md.
+// See design/engineering/scoring.md.
 package metrics
 
 import (

@@ -13,7 +13,7 @@ Milestone 1 is implemented: the design store and checks, plans with separate tes
 
 maid commits all its work to one branch, `maid-auto`: one commit for each accepted task, with a `Maid-Task:` trailer, and one commit for each design change. Merge `maid-auto` into your main branch when you want.
 
-The specification is in [`design/`](design/index.md). Start with [`design/index.md`](design/index.md). To build it as two PDFs, run `scripts/compile-pdf.sh` (Typst 0.15 or later; the first build downloads the cmarker and merman packages). It writes a light and a dark PDF named after the design title. The title page shows the title at the bottom left and uses `design/cover_image.png` above it when that file exists. `scripts/compile-pdf.sh --dark-only` writes only the dark PDF. Mermaid code fences render as diagrams. `maid init` installs this script, the PDF template, a release workflow and a `.gitattributes` file in any project. The workflow attaches the dark PDF to published major and minor releases (`vX.Y.0`), not to patches.
+The specification is in [`design/`](design/index.md). Start with [`design/index.md`](design/index.md). To build it as two PDFs, run `scripts/compile-pdf.sh` (Typst 0.15 or later; the first build downloads the cmarker and merman packages). It writes a light and a dark PDF named after the design title. The title page shows the title at the bottom left and uses `design/cover_image.png` above it when that file exists. Part title pages use `design/part_image.png` as a faint background when that file exists: 15% opacity in light mode and 5% in dark mode. `scripts/compile-pdf.sh --dark-only` writes only the dark PDF. Mermaid code fences render as diagrams. `maid init` installs this script, the PDF template, a release workflow and a `.gitattributes` file in any project. The workflow attaches the dark PDF to published major and minor releases (`vX.Y.0`), not to patches.
 
 ## Install and run
 
@@ -43,7 +43,7 @@ Add maid to your MCP client as a stdio server with the command `maid mcp`, run i
 
 The `maid` MCP server exposes all 30 code-review-graph tools under their upstream names, such as `get_minimal_context_tool`, `query_graph_tool` and `get_impact_radius_tool`. Agents do not need a second MCP server. `maid.json` stores the command, its `serve` arguments and an `enabled` flag under `code_review_graph`. Set `enabled` to `false` to turn the bridge off. The generated graph is local to the project.
 
-The agent can write and accept design chapters through maid's tools alone. To accept a chapter yourself, run `maid accept CHAPTER`. Build and test agents can work through maid's tools alone: `work_read`, `work_edit`, `work_run`, then `work_submit`. Agents with file and shell access can also edit and commit in their worktree directly.
+The agent can write design chapters through maid's tools alone. Build and test agents can work through maid's tools alone: `work_read`, `work_edit`, `work_run`, then `work_submit`. Agents with file and shell access can also edit and commit in their worktree directly.
 
 ## Development
 

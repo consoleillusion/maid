@@ -1,5 +1,5 @@
 // Package score calculates the 0-100 score of an attempt.
-// See design/method/scoring.md.
+// See design/engineering/scoring.md.
 package score
 
 import "math"

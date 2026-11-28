@@ -21,7 +21,7 @@ func TestWriteSectionVersionCheck(t *testing.T) {
 		t.Fatalf("findings: %+v", res.Findings)
 	}
 	b, _ := os.ReadFile(filepath.Join(root, "design/01-a/alpha.md"))
-	if !strings.Contains(string(b), "load every chapter") || !strings.HasPrefix(string(b), "---\nstatus: draft\n") {
+	if !strings.Contains(string(b), "load every chapter") || !strings.HasPrefix(string(b), "---\nstyle: ears\n") {
 		t.Fatalf("file = %s", b)
 	}
 	if _, err := s.WriteSection("alpha#one", "### One\nThe design store shall x.", ex[0].Version); !errors.Is(err, ErrStale) {
@@ -29,30 +29,15 @@ func TestWriteSectionVersionCheck(t *testing.T) {
 	}
 }
 
-func TestAcceptedChapterNeedsProposal(t *testing.T) {
-	// Purpose: accepted chapters reject direct writes but take proposals.
+func TestDirectWrites(t *testing.T) {
+	// Purpose: any chapter can be changed with a direct write or append.
 	root := writeDesign(t, map[string]string{"01-a/alpha.md": goodChapter, "01-a/beta.md": betaChapter})
 	s, _ := Load(root)
-	if _, err := s.AppendSection("beta", "## New\nText."); !errors.Is(err, ErrAccepted) {
-		t.Fatalf("err = %v", err)
+	if _, err := s.AppendSection("beta", "## New\nText."); err != nil {
+		t.Fatalf("append: %v", err)
 	}
-	if _, err := s.Propose("beta", "Add a rule", "Add a rule because ...", "agent-1"); err != nil {
-		t.Fatal(err)
-	}
-	if s.Chapter("beta").Section("proposal-add-a-rule") == nil {
-		t.Fatal("proposal section missing")
-	}
-}
-
-func TestSetStatus(t *testing.T) {
-	// Purpose: a clean chapter can be accepted.
-	root := writeDesign(t, map[string]string{"01-a/alpha.md": goodChapter, "01-a/beta.md": betaChapter})
-	s, _ := Load(root)
-	if _, err := s.SetStatus("alpha", "accepted"); err != nil {
-		t.Fatal(err)
-	}
-	if s.Chapter("alpha").FM.String("status") != "accepted" {
-		t.Fatalf("status = %s", s.Chapter("alpha").FM.String("status"))
+	if s.Chapter("beta").Section("new") == nil {
+		t.Fatal("section missing")
 	}
 }
 

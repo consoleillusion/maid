@@ -33,8 +33,6 @@ Usage:
   maid check  [-json]               check the design; exit 1 on errors
   maid index  [-json]
   maid read   [-summary] REF...     REF is a chapter ID, item ID or chapter#anchor
-  maid accept CHAPTER...            accept chapters
-  maid accept -pending              accept every chapter that is not accepted
   maid plan   FILE.json             create work items from a plan
   maid claim  -agent ID [WORK_ITEM]
   maid submit -agent ID [-model M] WORK_ITEM
@@ -86,7 +84,6 @@ func run(ctx context.Context, cmd string, args []string) (int, error) {
 	summary := fs.Bool("summary", false, "chapter summaries only")
 	model := fs.String("model", "", "model name")
 	reason := fs.String("reason", "", "reason")
-	pending := fs.Bool("pending", false, "accept every chapter that is not accepted")
 	if err := fs.Parse(args); err != nil {
 		return 2, err
 	}
@@ -106,7 +103,7 @@ func run(ctx context.Context, cmd string, args []string) (int, error) {
 			return 0, printJSON(idx)
 		}
 		for _, e := range idx {
-			fmt.Printf("%-22s %-9s %-8s %s\n", e.ID, e.Status, e.Style, e.Title)
+			fmt.Printf("%-22s %-8s %s\n", e.ID, e.Style, e.Title)
 		}
 		return 0, nil
 	case "read":
@@ -119,11 +116,11 @@ func run(ctx context.Context, cmd string, args []string) (int, error) {
 			return 1, err
 		}
 		for _, e := range ex {
-			fmt.Printf("== %s (%s:%d, %s, version %s)\n%s\n\n", e.Ref, e.Path, e.Line, e.Status, e.Version, e.Text)
+			fmt.Printf("== %s (%s:%d, version %s)\n%s\n\n", e.Ref, e.Path, e.Line, e.Version, e.Text)
 		}
 		return 0, nil
 	case "next":
-		n, err := guide.Compute(ctx, svc, "", *agent)
+		n, err := guide.Compute(ctx, svc, *agent)
 		if err != nil {
 			return 1, err
 		}
@@ -137,36 +134,6 @@ func run(ctx context.Context, cmd string, args []string) (int, error) {
 			return 0, printJSON(st)
 		}
 		printStatus(st)
-		return 0, nil
-	case "accept":
-		ids := rest
-		if *pending {
-			ds, err := svc.Design()
-			if err != nil {
-				return 1, err
-			}
-			ids = guide.Pending(ds)
-		}
-		if len(ids) == 0 {
-			return 2, errors.New("usage: maid accept CHAPTER... or maid accept -pending")
-		}
-		out, _ := exec.Command("git", "-C", root, "config", "user.name").Output()
-		res, err := svc.SetStatusBatch(ctx, strings.TrimSpace(string(out)), ids, "accepted")
-		if err != nil {
-			return 1, err
-		}
-		failed := 0
-		for _, r := range res {
-			if r.OK {
-				fmt.Printf("accepted  %s\n", r.ID)
-			} else {
-				failed++
-				fmt.Printf("refused   %s: %s\n", r.ID, r.Error)
-			}
-		}
-		if failed > 0 {
-			return 1, nil
-		}
 		return 0, nil
 	case "plan":
 		if len(rest) != 1 {
@@ -364,7 +331,7 @@ func check(svc *work.Service, asJSON bool) (int, error) {
 func printStatus(st guide.Status) {
 	// Purpose: print a short human status report.
 	fmt.Printf("Phase:      %s\nNext step:  %s\n", st.Next.Phase, st.Next.Step)
-	fmt.Printf("Chapters:   %v\nWork items: %v\n", st.Chapters, st.WorkItems)
+	fmt.Printf("Work items: %v\n", st.WorkItems)
 	if len(st.Escalated) > 0 {
 		fmt.Printf("Escalated:  %s\n", strings.Join(st.Escalated, ", "))
 	}

@@ -1,5 +1,5 @@
 // Package style holds the registered writing styles and their validators.
-// See design/specification/styles.md.
+// See design/brand/content-style.md.
 package style
 
 import (
@@ -31,11 +31,11 @@ type Style struct {
 
 // Registry lists the registered styles by ID.
 var Registry = map[string]Style{
-	"ste":     {ID: "ste", Card: "specification/styles.md#simplified-technical-english", Enforcement: Error, Validate: ValidateSTE},
-	"ears":    {ID: "ears", Card: "specification/styles.md#ears-requirements", Enforcement: Error, Validate: ValidateEARS},
-	"sbvr-se": {ID: "sbvr-se", Card: "specification/styles.md#sbvr-structured-english", Enforcement: Error, Validate: ValidateSBVR},
-	"gherkin": {ID: "gherkin", Card: "specification/styles.md#gherkin", Enforcement: Error, Validate: ValidateGherkin},
-	"ace":     {ID: "ace", Card: "specification/styles.md#attempto-controlled-english", Enforcement: Advice, Validate: nil},
+	"ste":     {ID: "ste", Card: "brand/content-style.md#simplified-technical-english", Enforcement: Error, Validate: ValidateSTE},
+	"ears":    {ID: "ears", Card: "brand/content-style.md#ears-requirements", Enforcement: Error, Validate: ValidateEARS},
+	"sbvr-se": {ID: "sbvr-se", Card: "brand/content-style.md#sbvr-structured-english", Enforcement: Error, Validate: ValidateSBVR},
+	"gherkin": {ID: "gherkin", Card: "brand/content-style.md#gherkin", Enforcement: Error, Validate: ValidateGherkin},
+	"ace":     {ID: "ace", Card: "brand/content-style.md#attempto-controlled-english", Enforcement: Advice, Validate: nil},
 }
 
 // Block is a fenced code block found in a body.

@@ -111,4 +111,7 @@ func TestRepositoryScriptUsesTemplate(t *testing.T) {
 	if !strings.Contains(template, `root="${MAID_ROOT:-`) {
 		t.Errorf("template cannot run from another directory:\n%s", template)
 	}
+	if !strings.Contains(template, `--input part-image=yes`) {
+		t.Errorf("template does not pass the part image input:\n%s", template)
+	}
 }

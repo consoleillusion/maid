@@ -1,5 +1,5 @@
 // Package tasks defines the task port: work items, dependencies, claims and
-// leases. See design/implementation/architecture.md.
+// leases. See design/architecture/overview.md.
 package tasks
 
 import (

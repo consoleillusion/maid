@@ -11,7 +11,6 @@ import (
 // Status is the maid_status response: what humans need to see progress.
 type Status struct {
 	Next      Next            `json:"next"`
-	Chapters  map[string]int  `json:"chapters_by_status"`
 	WorkItems map[string]int  `json:"work_items_by_status"`
 	Escalated []string        `json:"escalated,omitempty"`
 	Items     []ItemStatus    `json:"items,omitempty"`
@@ -42,19 +41,12 @@ type BaselineSummary struct {
 // Report builds the status report.
 func Report(ctx context.Context, s *work.Service, detail bool) (Status, error) {
 	// Purpose: summarise design, work items, tests and recent activity.
-	st := Status{Chapters: map[string]int{}, WorkItems: map[string]int{}}
-	n, err := Compute(ctx, s, RoleDesign, "")
+	st := Status{WorkItems: map[string]int{}}
+	n, err := Compute(ctx, s, "")
 	if err != nil {
 		return st, err
 	}
 	st.Next = n
-	ds, err := s.Design()
-	if err != nil {
-		return st, err
-	}
-	for _, ch := range ds.Chapters {
-		st.Chapters[ch.FM.String("status")]++
-	}
 	st.Warnings = n.Warnings
 	items, err := s.Tasks.List(ctx, true)
 	if err != nil {

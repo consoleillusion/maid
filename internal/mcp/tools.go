@@ -59,7 +59,7 @@ var defs = []def{
 	{tool: Tool{"maid_next", "The next step for you: phase, step, what to read, which tools to use, and when the step is done. Call this first.",
 		obj(map[string]any{"agent": agentProp})},
 		run: func(ctx context.Context, t *Tools, a map[string]any, agent string) (any, string, error) {
-			n, err := guide.Compute(ctx, t.Svc, "", agent)
+			n, err := guide.Compute(ctx, t.Svc, agent)
 			hint := "follow the step"
 			if len(n.Calls) > 0 {
 				hint = "make the calls in \"calls\" in order; their arguments are ready to use"
@@ -68,23 +68,23 @@ var defs = []def{
 			}
 			return n, hint, err
 		}},
-	{tool: Tool{"maid_status", "Project progress for humans and agents: chapters by status, work items, test baseline, escalations and recent activity.",
+	{tool: Tool{"maid_status", "Project progress for humans and agents: work items, test baseline, escalations and recent activity.",
 		obj(map[string]any{"detail": map[string]any{"type": "boolean", "description": "include each work item"}})},
 		run: func(ctx context.Context, t *Tools, a map[string]any, _ string) (any, string, error) {
 			st, err := guide.Report(ctx, t.Svc, bArg(a, "detail"))
 			return st, "call maid_next", err
 		}},
-	{tool: Tool{"design_index", "List design chapters with summaries only. Filter by part, status, style or link.",
-		obj(map[string]any{"part": str("part folder"), "status": str("stub, draft, review, accepted or superseded"), "style": str("style ID"), "link": str("only chapters that link to this ID")})},
+	{tool: Tool{"design_index", "List design chapters with summaries only. Filter by part, style or link.",
+		obj(map[string]any{"part": str("part folder"), "style": str("style ID"), "link": str("only chapters that link to this ID")})},
 		run: func(ctx context.Context, t *Tools, a map[string]any, _ string) (any, string, error) {
 			ds, err := t.Svc.Design()
 			if err != nil {
 				return nil, "", err
 			}
-			return ds.Index(design.Filter{Part: sArg(a, "part"), Status: sArg(a, "status"), Style: sArg(a, "style"), Link: sArg(a, "link")}),
+			return ds.Index(design.Filter{Part: sArg(a, "part"), Style: sArg(a, "style"), Link: sArg(a, "link")}),
 				"call design_read with the chapter sections you need", nil
 		}},
-	{tool: Tool{"design_read", "Read design text. Each ref can be a chapter name (vision), a file path (design/foundation/vision.md), a chapter title, or chapter#heading. Returns the smallest text for each ref with its version; refs that match nothing come back in not_found with suggestions. Example: {\"refs\": [\"vision\", \"acceptance#atomic-claim\"]}",
+	{tool: Tool{"design_read", "Read design text. Each ref can be a chapter name (vision), a file path (design/vision/vision.md), a chapter title, or chapter#heading. Returns the smallest text for each ref with its version; refs that match nothing come back in not_found with suggestions. Example: {\"refs\": [\"vision\", \"work-breakdown#atomic-claim\"]}",
 		obj(map[string]any{"refs": map[string]any{"type": "array", "items": map[string]any{"type": "string"}, "description": "chapter names, paths, titles or chapter#heading"},
 			"detail": map[string]any{"type": "string", "enum": []string{"summary", "full"}, "description": "summary returns only chapter summaries"}}, "refs")},
 		run: func(ctx context.Context, t *Tools, a map[string]any, _ string) (any, string, error) {
@@ -116,7 +116,7 @@ var defs = []def{
 			}
 			return map[string]any{"findings": f, "count": len(f)}, hint, nil
 		}},
-	{tool: Tool{"design_write", "Replace one design section (heading included). Pass base_version from design_read; the write fails if the section changed since. Accepted chapters cannot be written; use design_propose.",
+	{tool: Tool{"design_write", "Replace one design section (heading included). Pass base_version from design_read; the write fails if the section changed since. Any chapter can be written.",
 		obj(map[string]any{"ref": str("chapter name#heading slug"), "content": str("the new section text, starting with its heading"),
 			"base_version": str("version from design_read"), "reason": str("why, one line"), "agent": agentProp}, "ref", "content", "base_version", "reason")},
 		run: func(ctx context.Context, t *Tools, a map[string]any, agent string) (any, string, error) {
@@ -125,7 +125,7 @@ var defs = []def{
 			})
 			return res, writeHint(res), err
 		}},
-	{tool: Tool{"design_append", "Add a new section at the end of a design chapter that is not accepted.",
+	{tool: Tool{"design_append", "Add a new section at the end of any design chapter.",
 		obj(map[string]any{"chapter": str("chapter ID"), "content": str("section text, starting with a heading"), "reason": str("why, one line"), "agent": agentProp}, "chapter", "content")},
 		run: func(ctx context.Context, t *Tools, a map[string]any, agent string) (any, string, error) {
 			res, err := t.Svc.DesignOp(ctx, agent, "append", sArg(a, "reason"), func(ds *design.Store) (design.WriteResult, error) {
@@ -133,47 +133,18 @@ var defs = []def{
 			})
 			return res, writeHint(res), err
 		}},
-	{tool: Tool{"design_create", "Create a new design chapter with status draft. path is relative to design/, for example foundation/vision.md: part/name.md, lowercase, no numbers. The chapter ID comes from the file name, the title from the '# Title' heading, and the part from the folder. maid adds the chapter to design/index.md, which holds the reading order. Read the style section in design/specification/styles.md before you write the body.",
+	{tool: Tool{"design_create", "Create a new design chapter. path is relative to design/, for example vision/vision.md: part/name.md, lowercase, no numbers. The chapter ID comes from the file name, the title from the '# Title' heading, and the part from the folder. maid adds the chapter to design/index.md, which holds the reading order. Read the style section in design/brand/content-style.md before you write the body.",
 		obj(map[string]any{"path": str("part/name.md"),
 			"style":   map[string]any{"type": "string", "enum": []string{"ste", "ears", "sbvr-se", "gherkin", "ace"}},
 			"summary": str("at most 60 words"), "links": map[string]any{"type": "array", "items": map[string]any{"type": "string"}},
-			"body": str("Markdown body, starting with '# Title'"), "owner": str("person who accepts changes"), "agent": agentProp}, "path", "style", "summary", "body")},
+			"body": str("Markdown body, starting with '# Title'"), "agent": agentProp}, "path", "style", "summary", "body")},
 		run: func(ctx context.Context, t *Tools, a map[string]any, agent string) (any, string, error) {
 			spec := design.ChapterSpec{Path: sArg(a, "path"), Style: sArg(a, "style"),
-				Owner: sArg(a, "owner"), Summary: sArg(a, "summary"), Links: lArg(a, "links"), Body: rawArg(a, "body")}
+				Summary: sArg(a, "summary"), Links: lArg(a, "links"), Body: rawArg(a, "body")}
 			res, err := t.Svc.DesignOp(ctx, agent, "create", "create chapter "+spec.Path, func(ds *design.Store) (design.WriteResult, error) {
 				return ds.CreateChapter(spec)
 			})
 			return res, writeHint(res), err
-		}},
-	{tool: Tool{"design_set_status", "Change the status of one or more chapters in one call and one commit. Pass ids (a list of chapter IDs or file paths). Set status accepted when a chapter is ready. Chapters with check errors are refused and listed; the others still change. Example: {\"ids\": [\"vision\", \"glossary\"], \"status\": \"accepted\"}",
-		obj(map[string]any{"ids": map[string]any{"type": "array", "items": map[string]any{"type": "string"}, "description": "chapter IDs or paths"},
-			"id": str("one chapter ID; use ids for several"), "status": map[string]any{"type": "string", "enum": []string{"stub", "draft", "review", "accepted", "superseded"}},
-			"agent": agentProp}, "status")},
-		run: func(ctx context.Context, t *Tools, a map[string]any, agent string) (any, string, error) {
-			ids := lArg(a, "ids")
-			if id := sArg(a, "id"); id != "" {
-				ids = append(ids, id)
-			}
-			if len(ids) == 0 {
-				return nil, "", errors.New(`pass ids, for example {"ids": ["vision"], "status": "accepted"}`)
-			}
-			res, err := t.Svc.SetStatusBatch(ctx, agent, ids, sArg(a, "status"))
-			hint := "call maid_next"
-			for _, r := range res {
-				if !r.OK {
-					hint = "some chapters did not change; read their errors, fix them, and retry only those"
-				}
-			}
-			return map[string]any{"results": res}, hint, err
-		}},
-	{tool: Tool{"design_propose", "Propose a change to a chapter, including an accepted one. The proposal is appended as a section for the owner to review.",
-		obj(map[string]any{"chapter": str("chapter ID"), "title": str("short title"), "content": str("the proposed change and its reason"), "agent": agentProp}, "chapter", "title", "content")},
-		run: func(ctx context.Context, t *Tools, a map[string]any, agent string) (any, string, error) {
-			res, err := t.Svc.DesignOp(ctx, agent, "propose", sArg(a, "title"), func(ds *design.Store) (design.WriteResult, error) {
-				return ds.Propose(sArg(a, "chapter"), sArg(a, "title"), rawArg(a, "content"), agent)
-			})
-			return res, "tell the user that a proposal is waiting for review", err
 		}},
 	{tool: Tool{"work_plan", "Create work items from a plan. For each code item maid also creates a tests item that a different agent completes first. Each item needs key, title, implements (design section paths), criteria (Gherkin), acceptance_tests ([{file, names}]) and owns (path globs that must not include the test files).",
 		obj(map[string]any{"plan": map[string]any{"type": "object", "description": "{\"items\": [ ... ]}"}}, "plan")},
@@ -298,7 +269,7 @@ var defs = []def{
 // Phase returns the current phase name, for list_changed notifications.
 func (t *Tools) Phase(ctx context.Context) string {
 	// Purpose: compute the phase without failing the caller.
-	n, err := guide.Compute(ctx, t.Svc, guide.RoleDesign, "")
+	n, err := guide.Compute(ctx, t.Svc, "")
 	if err != nil {
 		return "unknown"
 	}
@@ -381,7 +352,7 @@ func (t *Tools) Call(ctx context.Context, name string, raw json.RawMessage, defa
 			continue
 		}
 		if d.buildOK {
-			if n, err := guide.Compute(ctx, t.Svc, guide.RoleDesign, agent); err == nil && n.Phase < "5" {
+			if n, err := guide.Compute(ctx, t.Svc, agent); err == nil && n.Phase < "5" {
 				return errorResult(fmt.Sprintf("%s is for the plan and build phases; the project is in phase %s.\nnext step: %s\nnext: call maid_next", name, n.Phase, n.Step))
 			}
 		}

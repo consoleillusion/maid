@@ -10,13 +10,13 @@ import (
 	"github.com/consoleillusion/maid/internal/style"
 )
 
-const indexHead = "---\nstatus: draft\nstyle: ste\nowner: paul\nsummary: Reading order.\nlinks: []\n---\n\n# Design\n\nThe design.\n\n"
+const indexHead = "---\nstyle: ste\nsummary: Reading order.\nlinks: []\n---\n\n# Design\n\nThe design.\n\n"
 
 func chapterText(id, part string) string {
 	// Purpose: build a minimal valid chapter; id and part come from the path.
 	_ = id
 	_ = part
-	return "---\nstatus: draft\nstyle: ste\nowner: paul\nsummary: S.\nlinks: []\n---\n\n# T\n\nText.\n"
+	return "---\nstyle: ste\nsummary: S.\nlinks: []\n---\n\n# T\n\nText.\n"
 }
 
 func createChapter(t *testing.T, root, path, id, title string) error {
@@ -133,7 +133,7 @@ func TestIndexTypTemplate(t *testing.T) {
 		t.Fatal(err)
 	}
 	typ := string(b)
-	for _, want := range []string{`read("index.md")`, "@preview/cmarker", "@preview/merman", "render-with-metadata", "show-mermaid-blocks", `it.lang == "mermaid"`, "bottom + left", "Sans", "font:", "lower(title)", "lower(breadcrumb-part.get())"} {
+	for _, want := range []string{`read("index.md")`, "@preview/cmarker", "@preview/merman", "render-with-metadata", "show-mermaid-blocks", `it.lang == "mermaid"`, "bottom + left", "Sans", "font:", "lower(title)", "lower(breadcrumb-part.get())", "pagebreak()"} {
 		if !strings.Contains(typ, want) {
 			t.Errorf("index.typ does not contain %q", want)
 		}

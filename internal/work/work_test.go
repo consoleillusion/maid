@@ -14,9 +14,7 @@ import (
 )
 
 const reqChapter = `---
-status: accepted
 style: ears
-owner: paul
 summary: Calc.
 links: []
 ---

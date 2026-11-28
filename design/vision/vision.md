@@ -1,8 +1,9 @@
 ---
 style: ste
 summary: >
-  Why maid exists, what it must achieve, what it must not do, and how we
-  measure success. Read this first. Every other chapter must agree with it.
+  Why maid exists, how it works, what it must achieve, what it must not do,
+  and how we measure success. Read this first. Every other chapter must agree
+  with it.
 links: [goals, landscape, glossary, constraints, phases, overview, definition-of-done, work-breakdown]
 ---
 
@@ -31,6 +32,53 @@ maid guides the agent through a fixed progression:
 4. maid accepts each commit automatically when its acceptance tests pass and no other test breaks.
 
 The design is the source of truth. All agents and all humans read the same design. Each agent reads only the sections that its task needs.
+
+## How maid works
+
+maid has two loops and one chain. The agent asks the user for information that only the user has. The agent pulls work from maid. maid does not start agents.
+
+### Agent and user
+
+The agent asks questions in natural language. Where the MCP client supports elicitation, the agent can ask for a structured response. The user answers in natural language or with structured data. The agent records the answer in the design.
+
+### Agent and maid
+
+maid does not start agents. An agent pulls the next step from maid. The agent sends structured tool calls. maid returns the phase, the next step, the sections to read and any questions.
+
+The agent works in its own worktree. The agent submits a commit through `work_submit`. maid runs the merge queue. The merge queue accepts or rejects the commit.
+
+### Design to acceptance
+
+The design is the source of truth. The roadmap shows the current state and the target state for each area. A milestone divides the roadmap into work items. Each code work item has a tests work item.
+
+The agent writes the tests first. The tests must fail before the code work item is ready. The merge queue accepts a commit when its tests pass and no other test fails.
+
+```mermaid
+flowchart LR
+  agent[Agent]
+  user[User]
+  mcp[maid MCP server]
+  design[(design/)]
+  roadmap[(roadmap)]
+  milestone[Milestone]
+  workitems[Work items]
+  acceptance[(Acceptance tests)]
+  mergequeue[Merge queue]
+
+  agent -- "elicitation and natural language" --> user
+  user -- "structured response and natural language" --> agent
+
+  agent -- "structured calls" --> mcp
+  mcp -- "structured response" --> agent
+  agent -- "commit" --> mcp
+
+  design --> roadmap
+  roadmap --> milestone
+  milestone --> workitems
+  workitems --> acceptance
+  acceptance --> mergequeue
+  mergequeue -- "accept or reject" --> mcp
+```
 
 ## Goals
 

@@ -53,34 +53,107 @@ The design is the source of truth. The roadmap shows the current state and the t
 
 The agent writes the tests first. The tests must fail before the code work item is ready. The merge queue accepts a commit when its tests pass and no other test fails.
 
+## How maid works
+
+maid is an MCP server that guides an agent from a design specification to accepted code. The user talks to the agent. The agent talks to maid. maid holds the design, the work items and the rules for accepting commits.
+
+### Participants
+
+```mermaid
+flowchart LR
+    user([User])
+    agent([Agent])
+
+    subgraph maid["maid MCP server"]
+        direction TB
+        guide["Guide"]
+        queue["Merge queue"]
+        port["Task port"]
+    end
+
+    beads[("Beads: work items, dependencies, claims")]
+
+    user -->|"answers: natural language or structured"| agent
+    agent -->|"questions: natural language or elicitation"| user
+    agent -->|"structured calls and commits"| maid
+    maid -->|"structured response: next step"| agent
+    port -->|"bd CLI"| beads
+```
+
+The agent is the only link between the user and maid. maid never starts agents. An agent calls `maid_next` and maid returns the current phase, the next step and the sections to read. Beads stores the work items behind the task port, so another store can replace it later.
+
+### Pipeline
+
+```mermaid
+flowchart LR
+    a["Design spec"] --> b["Roadmap"] --> c["Milestones"] --> d["Areas"]
+    d --> e["Work items with acceptance criteria"]
+    e --> f["Failing tests"]
+    f --> g["Small commits"]
+    g --> h(["Accepted by the merge queue"])
+```
+
+| Stage | Output |
+|---|---|
+| Design spec | The source of truth in `design/`: goals, libraries, style, audience and workflows. |
+| Roadmap | The current state and target state of each area. |
+| Milestones | Groups of areas delivered together. |
+| Areas | Rows of the roadmap, each a piece of the project. |
+| Work items | Small technical units, each with Gherkin acceptance criteria. Each area becomes a tests item and a code item. |
+| Failing tests | Written from the criteria before any implementation. |
+| Small commits | One work item implemented per attempt. |
+
+The agent always produces the full chain. A later agent therefore works from a tightly specified plan, whether or not the user took part in earlier stages.
+
+### Decisions at each stage
+
 ```mermaid
 flowchart TB
-  user([User])
-  agent[Agent]
-  design[(design/)]
-  mcp[maid MCP server]
-  roadmap[(roadmap)]
-  milestone[Milestone]
-  workitems[Work items]
-  acceptance[(Acceptance tests)]
-  mergequeue[Merge queue]
+    next["Agent calls maid_next"]
+    draft["Agent drafts the stage output"]
+    ask{"Does the user want a say?"}
+    guide["User guides: answers, edits, approves"]
+    delegate["User declines or delegates: agent decides"]
+    record["Decision recorded in the design with its origin"]
+    gate{"maid checks the gate"}
+    done(["Next stage"])
 
-  user -- "questions by elicitation and natural language" --> agent
-  agent -. "answers in natural language or structured data" .-> user
-  user -. "information" .-> design
-  agent -- "records answers" --> design
-
-  agent -- "structured calls" --> mcp
-  mcp -. "structured response" .-> agent
-  agent -- "commit" --> mcp
-
-  design --> roadmap
-  roadmap --> milestone
-  milestone --> workitems
-  workitems --> acceptance
-  acceptance --> mergequeue
-  mergequeue -. "accept or reject" .-> mcp
+    next --> draft --> ask
+    ask -->|"yes"| guide --> record
+    ask -->|"no"| delegate --> record
+    record --> gate
+    gate -->|"gaps remain"| draft
+    gate -->|"pass"| done
 ```
+
+Every stage in the pipeline follows this loop. The user can guide any stage, refuse any stage, or delegate the whole project. Each decision is recorded with an origin of `user`, `agent` or `default`, so any choice can be revisited later. maid checks each gate with deterministic conditions, not with the agent's own statement that work is complete.
+
+### From commit to acceptance
+
+```mermaid
+sequenceDiagram
+    participant A as Agent
+    participant M as maid
+    participant B as Beads
+    participant Q as Merge queue
+
+    A->>M: work_claim
+    M->>B: claim a ready work item
+    B-->>M: claim and lease granted
+    M-->>A: worktree and context packet
+    A->>M: work_submit with commit
+    M->>Q: rebase, check, score
+    alt all checks pass and score meets the minimum
+        Q->>Q: apply commit to the maid branch
+        Q->>B: close the work item
+        B-->>M: dependent work items become ready
+        M-->>A: accepted
+    else a check fails
+        M-->>A: rejection report, branch unchanged
+    end
+```
+
+The agent submits a commit and maid applies it. The merge queue rebases the submission on the latest main branch and runs the format check, lint, owned-path check, acceptance-test protection check, the work item's acceptance tests and the full test suite. The commit is accepted only if its acceptance tests pass, no previously passing test fails, and its changes stay inside the work item's owned paths. The score ranks passing attempts and enforces a minimum, but tests decide acceptance. A tests item must be closed before its code item becomes ready, so tests always come first.
 
 ## Goals
 

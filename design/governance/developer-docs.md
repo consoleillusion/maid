@@ -113,6 +113,9 @@ The file `design/index.typ` shall read the title and the reading order from `des
 ### Part title page
 The part title page shall show the lowercased part folder name in bold 30pt text.
 
+### Part contents links
+When a user selects a part entry in the contents, the PDF shall open that part title page.
+
 ### Part title transparency
 When the PDF is in light mode, the part title text shall have 15% transparency. When the PDF is in dark mode, the part title text shall be opaque.
 

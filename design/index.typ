@@ -181,7 +181,7 @@
 
 #show outline.entry.where(level: 1): it => {
   set text(weight: "bold")
-  it.inner()
+  link(it.element.location(), it.inner())
 }
 
 #breadcrumb-chapter.update("Contents")

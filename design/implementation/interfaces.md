@@ -1,5 +1,4 @@
 ---
-status: accepted
 style: ears
 owner: paul
 summary: >
@@ -32,7 +31,6 @@ maid has no roles. Any agent can call any tool and take any work item. `maid_nex
 | `design_create` | `path`, `style`, `summary`, `body`, `links?`, `owner?` | Created draft chapter and index entry. |
 | `design_write` | `ref` (`chapter#heading`), `content`, `base_version`, `reason` | New version, or a conflict with the current text. Any chapter can be written. |
 | `design_append` | `chapter`, `content`, `reason` | Added section. Any chapter can be changed. |
-| `design_set_status` | `ids`, `status` | Changed statuses in one call. |
 | `design_propose` | `chapter`, `title`, `content`, `agent?` | Optional proposal section. |
 | `work_plan` | work items and dependencies | Created work items. |
 

@@ -1,11 +1,10 @@
 ---
-status: accepted
 style: ears
 owner: paul
 summary: >
   How design/ is organised into parts and chapters, how chapters are written,
-  and which writing standards maid validates. Defines the frontmatter, status
-  values, write rules and style registry that every chapter must follow.
+  and which writing standards maid validates. Defines the frontmatter, write
+  rules and style registry that every chapter must follow.
 links: [styles, chapters-and-styles]
 ---
 
@@ -34,7 +33,7 @@ design/
 
 Part and chapter names are lowercase words joined by hyphens. They do not contain position numbers. The order of the parts and chapters is the order in `index.md`.
 
-`index.md` holds only information that no other file holds: the design title and the reading order. It has no frontmatter. Statuses, styles, owners, summaries and links stay in the frontmatter of each file. Chapter names come from file names and titles from level-1 headings. The part comes from the folder name.
+`index.md` holds only information that no other file holds: the design title and the reading order. It has no frontmatter. Styles, owners, summaries and links stay in the frontmatter of each file. Chapter names come from file names and titles from level-1 headings. The part comes from the folder name.
 
 Projects that use maid use the same structure.
 
@@ -145,25 +144,10 @@ The design store shall not load `design/index.md` as a chapter.
 
 | Field | Type | Meaning |
 |---|---|---|
-| `status` | enum | See the status lifecycle below. |
 | `style` | string | A style from the style registry. |
-| `owner` | string | The person who accepts changes. |
+| `owner` | string | The person who owns the chapter. |
 | `summary` | string | At most 60 words. What the chapter covers and who needs it. |
 | `links` | list | Names of related chapters and sections. |
-
-## Status lifecycle
-
-```mermaid
-stateDiagram-v2
-  [*] --> stub
-  stub --> draft
-  draft --> review
-  review --> accepted
-  review --> draft
-  accepted --> superseded
-```
-
-A human or a configured review agent moves an item from `review` to `accepted`.
 
 ## Registered styles
 

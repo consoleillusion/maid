@@ -94,7 +94,7 @@ func TestProtocol(t *testing.T) {
 }
 
 func TestDesignFlowOverMCP(t *testing.T) {
-	// Purpose: an agent with no file access can create, accept and advance the design.
+	// Purpose: an agent with no file access can create a chapter and reach the plan step.
 	root := t.TempDir()
 	for _, args := range [][]string{{"init", "-q", "-b", "main"}, {"config", "user.email", "t@example.invalid"}, {"config", "user.name", "t"}, {"commit", "-q", "--allow-empty", "-m", "init"}} {
 		cmd := exec.Command("git", args...)
@@ -118,18 +118,8 @@ func TestDesignFlowOverMCP(t *testing.T) {
 	if txt, isErr := call("design_create", vision); isErr {
 		t.Fatalf("design_create: %s", txt)
 	}
-	if txt, _ := call("maid_next", `{}`); !strings.Contains(txt, "1-intent") || !strings.Contains(txt, "design_set_status") {
+	if txt, _ := call("maid_next", `{}`); !strings.Contains(txt, "5-plan") || strings.Contains(txt, "design_set_status") {
 		t.Fatalf("maid_next after create = %s", txt)
-	}
-	if txt, isErr := call("design_set_status", `{"id":"vision","status":"accepted"}`); isErr {
-		t.Fatalf("design_set_status: %s", txt)
-	}
-	if txt, _ := call("maid_next", `{}`); !strings.Contains(txt, "5-plan") {
-		t.Fatalf("maid_next after accept = %s", txt)
-	}
-	log, _ := exec.Command("git", "-C", root, "log", "--format=%s").Output()
-	if !strings.Contains(string(log), "design: accepted vision (by haiku-1)") {
-		t.Fatalf("git log = %s", log)
 	}
 }
 
@@ -164,7 +154,7 @@ func TestNextGivesReadyCalls(t *testing.T) {
 	root, _ := filepath.Abs(filepath.Join("..", ".."))
 	tl := &Tools{Svc: work.New(root, config.Default(), tasks.NewMemory())}
 	ctx := context.Background()
-	n, err := guide.Compute(ctx, tl.Svc, "", "a")
+	n, err := guide.Compute(ctx, tl.Svc, "a")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -182,49 +172,12 @@ func TestNextGivesReadyCalls(t *testing.T) {
 		t.Fatalf("design_read with a path and a typo = %s", txt)
 	}
 }
-func TestBatchAccept(t *testing.T) {
-	// Purpose: one call accepts many chapters in one commit and reports refusals.
-	root := t.TempDir()
-	for _, args := range [][]string{{"init", "-q", "-b", "main"}, {"config", "user.email", "t@example.invalid"}, {"config", "user.name", "t"}, {"commit", "-q", "--allow-empty", "-m", "init"}} {
-		cmd := exec.Command("git", args...)
-		cmd.Dir = root
-		if out, err := cmd.CombinedOutput(); err != nil {
-			t.Fatalf("git %v: %s", args, out)
-		}
-	}
-	tl := &Tools{Svc: work.New(root, config.Default(), tasks.NewMemory())}
-	ctx := context.Background()
-	for _, c := range []string{
-		`{"path":"a/vision.md","id":"vision","title":"Vision","style":"ste","summary":"Why.","body":"# Vision\n\n### Goal\nIt adds.\n"}`,
-		`{"path":"a/glossary.md","id":"glossary","title":"Glossary","style":"sbvr-se","summary":"Terms.","body":"# Glossary\n\n## Terms\n\n**sum**: a total.\n"}`,
-	} {
-		if r := tl.Call(ctx, "design_create", json.RawMessage(c), "a"); r["isError"] == true {
-			t.Fatalf("create: %v", r)
-		}
-	}
-	n, _ := guide.Compute(ctx, tl.Svc, "", "a")
-	if !strings.Contains(n.Step, "vision, glossary") {
-		t.Fatalf("expected one step listing both chapters: %q", n.Step)
-	}
-	r := tl.Call(ctx, "design_set_status", json.RawMessage(`{"ids":["vision","glossary","nope"],"status":"accepted"}`), "a")
-	txt := r["content"].([]map[string]any)[0]["text"].(string)
-	if strings.Count(txt, `"ok": true`) != 2 || !strings.Contains(txt, `nothing in the design matches \"nope\"`) {
-		t.Fatalf("batch result = %s", txt)
-	}
-	log, _ := exec.Command("git", "-C", root, "log", "-1", "--format=%s").Output()
-	if !strings.Contains(string(log), "accepted vision, glossary (by a)") {
-		t.Fatalf("last commit = %s", log)
-	}
-	if n, _ = guide.Compute(ctx, tl.Svc, "", "a"); n.Phase != "5-plan" {
-		t.Fatalf("phase = %s", n.Phase)
-	}
-}
 func TestWorkToolsRefusedBeforePlan(t *testing.T) {
 	// Purpose: work tools are listed but refuse calls before phase 5, with the next step.
 	root, _ := filepath.Abs(filepath.Join("..", ".."))
 	tl := &Tools{Svc: work.New(root, config.Default(), tasks.NewMemory())}
 	ctx := context.Background()
-	n, _ := guide.Compute(ctx, tl.Svc, guide.RoleDesign, "a")
+	n, _ := guide.Compute(ctx, tl.Svc, "a")
 	if n.Phase >= "5" {
 		t.Skip("maid's own design is past phase 4")
 	}

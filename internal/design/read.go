@@ -10,7 +10,6 @@ type Entry struct {
 	ID      string   `json:"id"`
 	Title   string   `json:"title"`
 	Part    string   `json:"part"`
-	Status  string   `json:"status"`
 	Style   string   `json:"style"`
 	Path    string   `json:"path"`
 	Summary string   `json:"summary"`
@@ -20,10 +19,9 @@ type Entry struct {
 
 // Filter selects index entries. Empty fields match everything.
 type Filter struct {
-	Part   string
-	Status string
-	Style  string
-	Link   string // entries that link to this ID
+	Part  string
+	Style string
+	Link  string // entries that link to this ID
 }
 
 // Index lists chapters with summaries only.
@@ -36,8 +34,8 @@ func (s *Store) Index(f Filter) []Entry {
 		}
 		e := Entry{
 			ID: ch.ID, Title: ch.Title, Part: ch.Part,
-			Status: ch.FM.String("status"), Style: ch.FM.String("style"),
-			Path: ch.Path, Summary: ch.FM.String("summary"), Links: ch.FM.List("links"),
+			Style: ch.FM.String("style"),
+			Path:  ch.Path, Summary: ch.FM.String("summary"), Links: ch.FM.List("links"),
 		}
 		for _, sec := range ch.Sections {
 			if sec.Level >= 3 {
@@ -54,7 +52,7 @@ func (s *Store) Index(f Filter) []Entry {
 
 func match(f Filter, e Entry) bool {
 	// Purpose: apply a Filter to one index entry.
-	if f.Part != "" && e.Part != f.Part || f.Status != "" && e.Status != f.Status || f.Style != "" && e.Style != f.Style {
+	if f.Part != "" && e.Part != f.Part || f.Style != "" && e.Style != f.Style {
 		return false
 	}
 	if f.Link != "" {
@@ -74,7 +72,6 @@ type Excerpt struct {
 	Path    string `json:"path"`
 	Line    int    `json:"line"`
 	Style   string `json:"style"`
-	Status  string `json:"status"`
 	Version string `json:"version"`
 	Text    string `json:"text"`
 }
@@ -153,6 +150,6 @@ func excerpt(ref string, ch *Chapter, line int, text string) Excerpt {
 	// Purpose: build an Excerpt with chapter metadata and a version hash.
 	return Excerpt{
 		Ref: ref, Path: ch.Path, Line: line, Text: text, Version: Version(text),
-		Style: ch.FM.String("style"), Status: ch.FM.String("status"),
+		Style: ch.FM.String("style"),
 	}
 }

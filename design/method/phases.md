@@ -1,5 +1,4 @@
 ---
-status: accepted
 style: ears
 owner: paul
 summary: >
@@ -117,7 +116,7 @@ phase: requirements
 step: Define requirements for the area "merge queue"
 why: Vision accepted; the goal "mechanical acceptance" has no requirements
 read: [vision, glossary, acceptance]
-tools: [design_write, design_set_status]
+tools: [design_write]
 done_when:
   - each goal links to at least one accepted requirement
   - each requirement passes the EARS validator

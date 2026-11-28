@@ -25,7 +25,6 @@ setup() {
   mkdir -p design/specification calc
   cat > design/specification/calc.md <<'EOF'
 ---
-status: accepted
 style: ears
 owner: e2e
 summary: Calc.
@@ -39,7 +38,6 @@ When a caller adds two integers, the calc package shall return their sum.
 EOF
   cat > design/specification/vision.md <<'EOF'
 ---
-status: accepted
 style: ste
 owner: e2e
 summary: A calculator.

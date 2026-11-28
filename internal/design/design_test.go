@@ -22,7 +22,6 @@ func writeDesign(t *testing.T, files map[string]string) string {
 }
 
 const goodChapter = `---
-status: draft
 style: ears
 owner: paul
 summary: Alpha chapter.
@@ -41,7 +40,6 @@ When a chapter changes, maid shall regenerate the index.
 `
 
 const betaChapter = `---
-status: accepted
 style: ste
 owner: paul
 summary: Beta chapter.
@@ -64,7 +62,7 @@ func TestLoadIndexRead(t *testing.T) {
 	if len(idx) != 2 || idx[0].ID != "alpha" || idx[0].Items != 2 {
 		t.Fatalf("index = %+v", idx)
 	}
-	if got := s.Index(Filter{Status: "accepted"}); len(got) != 1 || got[0].ID != "beta" {
+	if got := s.Index(Filter{Style: "ste"}); len(got) != 1 || got[0].ID != "beta" {
 		t.Fatalf("filtered = %+v", got)
 	}
 	ex, err := s.Read([]string{"alpha#two", "alpha#requirements", "beta"}, true)
@@ -74,7 +72,7 @@ func TestLoadIndexRead(t *testing.T) {
 	if ex[0].Text != "### Two\nWhen a chapter changes, maid shall regenerate the index." {
 		t.Fatalf("section text = %q", ex[0].Text)
 	}
-	if ex[1].Line != 11 {
+	if ex[1].Line != 10 {
 		t.Fatalf("section line = %d", ex[1].Line)
 	}
 	if ex[2].Text != "Beta chapter." {
@@ -86,8 +84,8 @@ func TestLoadIndexRead(t *testing.T) {
 }
 
 func TestCheckFindsProblems(t *testing.T) {
-	// Purpose: report bad status, bad style, missing fields and broken links.
-	bad := "---\nstatus: wip\nstyle: klingon\nsummary: s\nlinks: [missing]\n---\n\nThis links to [x](nope.md).\n"
+	// Purpose: report bad style, missing fields and broken links.
+	bad := "---\nstyle: klingon\nsummary: s\nlinks: [missing]\n---\n\nThis links to [x](nope.md).\n"
 	root := writeDesign(t, map[string]string{"01-a/alpha.md": goodChapter, "01-a/bad.md": bad})
 	s, err := Load(root)
 	if err != nil {
@@ -97,7 +95,7 @@ func TestCheckFindsProblems(t *testing.T) {
 	for _, f := range s.Check() {
 		got[f.Rule]++
 	}
-	want := map[string]int{"status": 1, "style-unknown": 1, "frontmatter": 1, "link": 3}
+	want := map[string]int{"style-unknown": 1, "frontmatter": 1, "link": 3}
 	for k, v := range want {
 		if got[k] != v {
 			t.Errorf("%s = %d, want %d (all %v)", k, got[k], v, got)

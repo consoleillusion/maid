@@ -8,7 +8,6 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
-	"time"
 )
 
 // ErrStale means the section changed after the writer read it.
@@ -55,63 +54,6 @@ func (s *Store) AppendSection(chapterID, content string) (WriteResult, error) {
 	return s.save(ch, body, chapterID, Version(content))
 }
 
-// Propose appends a proposal section to a chapter. It is optional: agents can
-// change any chapter directly with WriteSection or AppendSection.
-func (s *Store) Propose(chapterID, title, content, agent string) (WriteResult, error) {
-	// Purpose: record an attributed change suggestion in a chapter.
-	ch, err := s.ResolveChapter(chapterID)
-	if err != nil {
-		return WriteResult{}, err
-	}
-	chapterID = ch.ID
-	block := fmt.Sprintf("## Proposal: %s\n\nstatus: proposed · by %s · %s\n\n%s",
-		strings.TrimSpace(title), agent, time.Now().UTC().Format("2006-01-02"), strings.TrimSpace(content))
-	body := strings.TrimRight(ch.Body, "\n") + "\n\n" + block + "\n"
-	return s.save(ch, body, chapterID+"#"+slug("Proposal: "+title), Version(block))
-}
-
-// statusLine matches the status line of a frontmatter block.
-var statusLine = regexp.MustCompile(`(?m)^status:[^\n]*$`)
-
-// SetStatus changes the status of a chapter.
-func (s *Store) SetStatus(chapterID, status string) (WriteResult, error) {
-	// Purpose: record a status change.
-	ch, err := s.ResolveChapter(chapterID)
-	if err != nil {
-		return WriteResult{}, err
-	}
-	chapterID = ch.ID
-	if !Statuses[status] {
-		return WriteResult{}, fmt.Errorf("invalid status %q", status)
-	}
-	if status == "accepted" {
-		var errs []string
-		for _, f := range s.Check() {
-			if f.Path == ch.Path && f.Severity == "error" {
-				errs = append(errs, fmt.Sprintf("line %d: %s", f.Line, f.Message))
-			}
-		}
-		if len(errs) > 0 {
-			return WriteResult{}, fmt.Errorf("fix the check errors before accepting:\n- %s", strings.Join(errs, "\n- "))
-		}
-	}
-	raw, err := os.ReadFile(filepath.Join(s.Root, ch.Path))
-	if err != nil {
-		return WriteResult{}, err
-	}
-	text := string(raw)
-	end := strings.Index(text[4:], "\n---") + 4
-	fm := text[:end]
-	if !statusLine.MatchString(fm) {
-		return WriteResult{}, errors.New("frontmatter has no status line")
-	}
-	text = statusLine.ReplaceAllString(fm, "status: "+status) + text[end:]
-	if err := atomicWrite(filepath.Join(s.Root, ch.Path), text); err != nil {
-		return WriteResult{}, err
-	}
-	return s.result(ch.Path, chapterID, Version(text))
-}
-
 // ChapterSpec is the input of CreateChapter.
 type ChapterSpec struct {
 	Path    string   `json:"path"`            // relative to design/, e.g. foundation/vision.md
@@ -153,7 +95,7 @@ func (s *Store) CreateChapter(c ChapterSpec) (WriteResult, error) {
 	if len(c.Links) > 0 {
 		links = "[" + strings.Join(c.Links, ", ") + "]"
 	}
-	text := fmt.Sprintf("---\nstatus: draft\nstyle: %s\nowner: %s\nsummary: >\n  %s\nlinks: %s\n---\n\n%s\n",
+	text := fmt.Sprintf("---\nstyle: %s\nowner: %s\nsummary: >\n  %s\nlinks: %s\n---\n\n%s\n",
 		c.Style, owner, strings.ReplaceAll(strings.TrimSpace(c.Summary), "\n", "\n  "),
 		links, strings.TrimRight(c.Body, "\n"))
 	if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {

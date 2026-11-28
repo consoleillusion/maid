@@ -16,7 +16,6 @@ import (
 const tasklistIndex = `---
 id: index
 title: Design
-status: draft
 style: ste
 owner: paul
 summary: Reading order.
@@ -36,7 +35,6 @@ const tasklistVision = `---
 id: vision
 title: Vision
 part: foundation
-status: accepted
 style: ste
 owner: paul
 summary: Why.
@@ -65,7 +63,7 @@ func writeTaskDesign(t *testing.T, root, rel, content string) {
 }
 
 func tasklistProject(t *testing.T) (*work.Service, *tasks.Memory) {
-	// Purpose: build a project with an accepted requirement and an empty task store.
+	// Purpose: build a project with a requirement and an empty task store.
 	t.Helper()
 	root := t.TempDir()
 	writeTaskDesign(t, root, "design/index.md", tasklistIndex)
@@ -90,7 +88,7 @@ func TestNextListsReadyTasks(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	n, err := guide.Compute(ctx, svc, "", "builder")
+	n, err := guide.Compute(ctx, svc, "builder")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -116,7 +114,7 @@ func TestNextListsReadyTasks(t *testing.T) {
 func TestNextListsNoTasks(t *testing.T) {
 	// Purpose: tasks is an empty list, not null, when nothing is ready.
 	svc, _ := tasklistProject(t)
-	n, err := guide.Compute(context.Background(), svc, "", "builder")
+	n, err := guide.Compute(context.Background(), svc, "builder")
 	if err != nil {
 		t.Fatal(err)
 	}

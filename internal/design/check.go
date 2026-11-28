@@ -22,10 +22,7 @@ type Finding struct {
 
 // RequiredFields are the frontmatter fields every chapter must have.
 // ID, title and part come from the path and the level-1 heading, not frontmatter.
-var RequiredFields = []string{"status", "style", "owner", "summary", "links"}
-
-// Statuses are the allowed status values.
-var Statuses = map[string]bool{"stub": true, "draft": true, "review": true, "accepted": true, "superseded": true}
+var RequiredFields = []string{"style", "owner", "summary", "links"}
 
 const maxSummaryWords = 60
 
@@ -102,7 +99,7 @@ func isTemplate(ch *Chapter) bool {
 }
 
 func checkFrontmatter(ch *Chapter) []Finding {
-	// Purpose: check required fields, status values, style and summary length.
+	// Purpose: check required fields, style and summary length.
 	if ch.FMErr != nil {
 		return []Finding{{ch.Path, 1, "frontmatter", style.Error, "frontmatter: " + ch.FMErr.Error()}}
 	}
@@ -111,9 +108,6 @@ func checkFrontmatter(ch *Chapter) []Finding {
 		if _, ok := ch.FM[f]; !ok {
 			out = append(out, Finding{ch.Path, 1, "frontmatter", style.Error, "missing frontmatter field " + f})
 		}
-	}
-	if st := ch.FM.String("status"); st != "" && !Statuses[st] {
-		out = append(out, Finding{ch.Path, 1, "status", style.Error, "invalid status " + st})
 	}
 	if sty := ch.FM.String("style"); sty != "" {
 		if _, ok := style.Registry[sty]; !ok {

@@ -42,7 +42,7 @@ Add maid to your MCP client as a stdio server with the command `maid mcp`, run i
 
 The `maid` MCP server exposes all 30 code-review-graph tools under their upstream names, such as `get_minimal_context_tool`, `query_graph_tool` and `get_impact_radius_tool`. Agents do not need a second MCP server. `maid.json` stores the command, its `serve` arguments and an `enabled` flag under `code_review_graph`. Set `enabled` to `false` to turn the bridge off. The generated graph is local to the project.
 
-The agent can write and accept design chapters through maid's tools alone. To accept a chapter yourself, run `maid accept CHAPTER`. Build and test agents can work through maid's tools alone: `work_read`, `work_edit`, `work_run`, then `work_submit`. Agents with file and shell access can also edit and commit in their worktree directly.
+The agent can write design chapters through maid's tools alone. Build and test agents can work through maid's tools alone: `work_read`, `work_edit`, `work_run`, then `work_submit`. Agents with file and shell access can also edit and commit in their worktree directly.
 
 ## Development
 

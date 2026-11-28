@@ -78,8 +78,12 @@ SBVR Structured English uses fonts to mark the parts of a statement. maid adapts
 
 ### Definitions
 
+Write definitions in a table with one bold term in each first cell.
+
 ```text
-**<term>**: <definition that uses only defined terms and ordinary words>.
+| Term | Definition |
+|---|---|
+| **<term>** | <definition that uses only defined terms and ordinary words>. |
 ```
 
 ### Rule keywords

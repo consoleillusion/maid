@@ -54,6 +54,19 @@ func TestSBVR(t *testing.T) {
 	}
 }
 
+func TestSBVRTable(t *testing.T) {
+	// Purpose: accept definitions in a table and flag a plain term cell.
+	ok := "## Terms\n\n| Term | Definition |\n|---|---|\n| **claim** | a right. |\n\n## Business rules\n\n- It is obligatory that each **claim** expires.\n"
+	if fs := ValidateSBVR(ok); len(fs) != 0 {
+		t.Fatalf("valid table flagged: %v", fs)
+	}
+	bad := "## Terms\n\n| Term | Definition |\n|---|---|\n| claim | a right. |\n"
+	got := rules(ValidateSBVR(bad))
+	if got["sbvr-term-definition"] != 1 {
+		t.Fatalf("got %v", got)
+	}
+}
+
 func TestGherkin(t *testing.T) {
 	// Purpose: require exactly one When and at least one Then per scenario.
 	ok := "Feature: x\n  Scenario: a\n    Given s\n    When w\n    Then t\n"

@@ -4,13 +4,87 @@ style: ste
 owner: paul
 summary: >
   The milestones of maid, what each milestone delivers, and what is implemented
-  now. Read this to see where the project is and what comes next.
+  now. It defines the Beads task and Bun test structure for each area.
 links: [phases, work-items, acceptance, interfaces, stdlib-only]
 ---
 
 # Roadmap
 
 Each area shows where the project is now and where it must be. The tasks for an area close the gap between the two columns. The design agent keeps the Now column true after each milestone.
+
+## Work and test structure
+
+The roadmap lists milestones and areas. Each area becomes one or more work units. A work unit has two Beads tasks. The `main` task implements the work unit. The `test` task writes its acceptance tests. The main task depends on the test task.
+
+Put the tests on the main branch before the main task becomes ready. Without tests, the work unit has no metric.
+
+Beads task IDs use the work unit name:
+
+```text
+milestone x
+  x1-main
+  x1-test
+  x2-main
+  x2-test
+milestone y
+  y1-main
+  y1-test
+  y2-main
+  y2-test
+milestone z
+  z1-main
+  z1-test
+  z2-main
+  z2-test
+```
+
+A tests task can contain subtests. Put each subtest under its tests task:
+
+```text
+milestone x
+  x1-test
+    x1-a
+    x1-b
+    x1-c
+```
+
+Bun runs tests with JavaScript or TypeScript. Call `bun test`. Import `describe`, `it` and `expect` from `bun:test`. Use nested `describe` blocks for the milestone and the task. Use `it` for each subtest. The name `test` is an alias of `it`.
+
+Each tests task owns one file. The outer `describe` names the milestone. The inner `describe` names the task. Each `it` names a subtest. This shape keeps the Bun hierarchy equal to the roadmap:
+
+```typescript
+import { describe, it, expect } from "bun:test";
+
+describe("milestone x", () => {
+  describe("x1", () => {
+    it("x1-a", () => {
+      expect(true).toBe(true);
+    });
+
+    it("x1-b", () => {
+      expect(true).toBe(true);
+    });
+
+    it("x1-c", () => {
+      expect(true).toBe(true);
+    });
+  });
+
+  describe("x2", () => {
+    it("x2-a", () => {
+      expect(true).toBe(true);
+    });
+  });
+});
+
+describe("milestone y", () => {
+  describe("y1", () => {
+    it("y1-a", () => {
+      expect(true).toBe(true);
+    });
+  });
+});
+```
 
 ## Milestone 1: design, tasks and merge queue
 
@@ -34,8 +108,6 @@ Each area shows where the project is now and where it must be. The tasks for an 
 |---|---|---|
 | Score | `internal/score` computes a score; reports and the merge queue do not use it | Score in every report; minimum score rejects |
 | Metrics for any language | Go adapter implemented; manifest tests added, their code item open | Language-independent measures for every language; adapters for a few languages |
-| Score history | Not built | Score kept for each agent and model |
-| Calibration | Not built | Benchmark ranks good solutions above bad ones |
 | Trial | Not run | Acceptance rate and cost of cheap agents measured |
 
 ## Milestone 3: any project

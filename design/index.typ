@@ -186,7 +186,7 @@
 #for (part-index, part) in parts.enumerate() {
   breadcrumb-part.update(if part.name != none { part.name } else { "" })
   if part.name != none {
-    let label = "Part " + numbering("I", part-index + 1) + " - " + part.name
+    let label = "Part " + numbering("I", part-index + 1) + " · " + part.name
     page(numbering: none, footer: none)[
       #align(center + horizon)[#heading(level: 1, numbering: none, label)]
     ]

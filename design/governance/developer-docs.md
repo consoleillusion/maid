@@ -108,7 +108,7 @@ The repository PDF build script shall run the PDF build script that maid install
 The PDF build logic shall exist in exactly one shell script.
 
 ### PDF contents
-The file `design/index.typ` shall read the title and the reading order from `design/index.md`, start a part at each new part folder, label each part `Part <roman> - <name>`, give each part a page that contains only that label, show part entries in bold in the contents, include each chapter with the cmarker package, use a sans-serif font, and start with a title page that shows the title at the bottom left.
+The file `design/index.typ` shall read the title and the reading order from `design/index.md`, start a part at each new part folder, label each part `Part <roman> · <name>`, give each part a page that contains only that label, show part entries in bold in the contents, include each chapter with the cmarker package, use a sans-serif font, and start with a title page that shows the title at the bottom left.
 
 ### Branding
 The PDF shall use the palette in `brand/visual-identity.md`. The design title shall be lowercase.

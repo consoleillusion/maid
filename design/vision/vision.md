@@ -3,7 +3,7 @@ style: ste
 summary: >
   Why maid exists, what it must achieve, what it must not do, and how we
   measure success. Read this first. Every other chapter must agree with it.
-links: [goals, glossary, constraints, phases, overview, definition-of-done, work-breakdown]
+links: [goals, landscape, glossary, constraints, phases, overview, definition-of-done, work-breakdown]
 ---
 
 # Vision and scope

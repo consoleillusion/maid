@@ -54,22 +54,24 @@ The design is the source of truth. The roadmap shows the current state and the t
 The agent writes the tests first. The tests must fail before the code work item is ready. The merge queue accepts a commit when its tests pass and no other test fails.
 
 ```mermaid
-flowchart LR
+flowchart TB
+  user([User])
   agent[Agent]
-  user[User]
-  mcp[maid MCP server]
   design[(design/)]
+  mcp[maid MCP server]
   roadmap[(roadmap)]
   milestone[Milestone]
   workitems[Work items]
   acceptance[(Acceptance tests)]
   mergequeue[Merge queue]
 
-  agent -- "elicitation and natural language" --> user
-  user -- "structured response and natural language" --> agent
+  user -- "questions by elicitation and natural language" --> agent
+  agent -. "answers in natural language or structured data" .-> user
+  user -. "information" .-> design
+  agent -- "records answers" --> design
 
   agent -- "structured calls" --> mcp
-  mcp -- "structured response" --> agent
+  mcp -. "structured response" .-> agent
   agent -- "commit" --> mcp
 
   design --> roadmap
@@ -77,7 +79,7 @@ flowchart LR
   milestone --> workitems
   workitems --> acceptance
   acceptance --> mergequeue
-  mergequeue -- "accept or reject" --> mcp
+  mergequeue -. "accept or reject" .-> mcp
 ```
 
 ## Goals

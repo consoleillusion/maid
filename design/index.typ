@@ -119,10 +119,10 @@
 #show raw: set text(font: mono, size: 9pt)
 #set raw(theme: code-theme)
 #set par(justify: false, leading: 0.8em, spacing: 1em)
-// Only parts have numbers, in roman numerals; chapters and sections have none.
+// Parts carry a "Part I - Name" label; chapters and sections have no numbers.
 #set heading(numbering: none)
 #show heading: set text(weight: "semibold")
-#show heading.where(level: 1): it => { pagebreak(weak: true); v(1.2em); text(26pt, it); v(1.2em) }
+#show heading.where(level: 1): it => text(26pt, weight: "bold", it.body)
 #show heading.where(level: 2): it => context {
   v(1.4em)
   let label = chapter-style.get()
@@ -173,15 +173,24 @@
     #h(1fr) #counter(page).display()
   ]])
 
+#show outline.entry.where(level: 1): it => {
+  set text(weight: "bold")
+  it.inner()
+}
+
 #breadcrumb-chapter.update("Contents")
 #text(20pt, weight: "semibold")[Contents]
 #v(0.8em)
 #outline(title: none, depth: 2, indent: auto)
 
 #for (part-index, part) in parts.enumerate() {
-  if part-index > 0 { pagebreak() }
   breadcrumb-part.update(if part.name != none { part.name } else { "" })
-  if part.name != none { heading(level: 1, numbering: "I", part.name) }
+  if part.name != none {
+    let label = "Part " + numbering("I", part-index + 1) + " - " + part.name
+    page(numbering: none, footer: none)[
+      #align(center + horizon)[#heading(level: 1, numbering: none, label)]
+    ]
+  }
   for (chapter-index, path) in part.chapters.enumerate() {
     if chapter-index > 0 { pagebreak() }
     let dir = dir-of(path)

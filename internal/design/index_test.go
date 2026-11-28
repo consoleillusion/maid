@@ -86,7 +86,7 @@ func TestIndexTypRomanParts(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"#set heading(numbering: none)", `numbering: "I"`} {
+	for _, want := range []string{"#set heading(numbering: none)", `numbering("I", part-index + 1)`} {
 		if !strings.Contains(string(b), want) {
 			t.Errorf("index.typ does not contain %q", want)
 		}
@@ -109,7 +109,7 @@ func TestIndexTypModes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, part := range []string{`sys.inputs.at("mode"`, `rgb("#222222")`, `rgb("#292929")`, `cover_image.png`, "bottom + left", "width: 100%", "height: auto", `dx: 2.3cm`, `dy: -2.5cm`, "lower(title)", "lower(breadcrumb-part.get())", "lower(breadcrumb-chapter.get())", `#breadcrumb-chapter.update("Contents")`, `state("chapter-style", "")`, `chapter-style.update(if "style" in meta { str(meta.style) } else { "" })`, `text(9pt, fill: muted)[(#label)]`, "pagebreak()", "leading: 0.8em", "spacing: 1em", "spacing: auto", "v(1.4em)", "v(0.7em)", "v(1em)", "v(0.45em)", "v(0.8em)", "v(0.35em)", `rgb("#fafafa")`, `rgb("#292929")`, `rgb("#c792ea")`, `rgb("#7b3f98")`, "#set raw(theme: code-theme)", "comment", "constant.numeric"} {
+	for _, part := range []string{`sys.inputs.at("mode"`, `rgb("#222222")`, `rgb("#292929")`, `cover_image.png`, "bottom + left", "width: 100%", "height: auto", `dx: 2.3cm`, `dy: -2.5cm`, "lower(title)", "lower(breadcrumb-part.get())", "lower(breadcrumb-chapter.get())", `#breadcrumb-chapter.update("Contents")`, `outline.entry.where(level: 1)`, `it.inner()`, `"Part " + numbering("I"`, `page(numbering: none, footer: none)`, `align(center + horizon)`, `state("chapter-style", "")`, `chapter-style.update(if "style" in meta { str(meta.style) } else { "" })`, `text(9pt, fill: muted)[(#label)]`, "pagebreak()", "leading: 0.8em", "spacing: 1em", "spacing: auto", "v(1.4em)", "v(0.7em)", "v(1em)", "v(0.45em)", "v(0.8em)", "v(0.35em)", `rgb("#fafafa")`, `rgb("#292929")`, `rgb("#c792ea")`, `rgb("#7b3f98")`, "#set raw(theme: code-theme)", "comment", "constant.numeric"} {
 		if !strings.Contains(string(b), part) {
 			t.Errorf("index.typ does not contain %q", part)
 		}

@@ -123,7 +123,7 @@ func TestOrder(t *testing.T) {
 
 // scenario: PDF template
 func TestIndexTypTemplate(t *testing.T) {
-	// Purpose: index.typ builds the PDF from index.md with cmarker.
+	// Purpose: index.typ builds the PDF from index.md with cmarker and mmdr.
 	root := t.TempDir()
 	if err := createChapter(t, root, "foundation/vision.md", "vision", "Vision"); err != nil {
 		t.Fatal(err)
@@ -133,7 +133,7 @@ func TestIndexTypTemplate(t *testing.T) {
 		t.Fatal(err)
 	}
 	typ := string(b)
-	for _, want := range []string{`read("index.md")`, "@preview/cmarker", "@preview/merman", "render-with-metadata", "show-mermaid-blocks", `it.lang == "mermaid"`, "bottom + left", "Sans", "font:", "lower(title)", "lower(breadcrumb-part.get())", "pagebreak()"} {
+	for _, want := range []string{`read("index.md")`, "@preview/cmarker", "@preview/mmdr", "render-with-metadata", "mermaid-svg", `it.lang == "mermaid"`, "bottom + left", "Sans", "font:", "lower(title)", "lower(breadcrumb-part.get())", "pagebreak()"} {
 		if !strings.Contains(typ, want) {
 			t.Errorf("index.typ does not contain %q", want)
 		}

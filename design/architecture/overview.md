@@ -81,9 +81,9 @@ maid installs a small set of files in a new project. `design/index.typ` builds t
 
 ## Task store choice
 
-The task store shall provide dependency-aware ready work, atomic claims and leases across many processes. maid uses Beads through the `bd` CLI behind a port. It does not build a task tracker and does not link Beads as a library.
+The task store shall provide dependency-aware ready work, atomic claims and leases across many processes. maid links the Beads Go library behind the task port. It does not build a task tracker.
 
-The spike showed that Beads supports dependencies, claims, reclaim and metadata, and works with many processes. Users install `bd` as well as maid. Each operation starts a process, and writes take about 0.45 seconds.
+The spike showed that Beads supports dependencies, claims, reclaim and metadata, and works with many processes. Embedded Dolt needs cgo and ICU. The build links both. maid opens the store for one operation and closes it, so the embedded file lock stays short.
 
 ## Task store port
 
@@ -107,25 +107,23 @@ The `implements` field holds section paths in the design, such as `acceptance#ac
 
 ## Beads adapter
 
-The adapter calls the `bd` CLI with `--json` and parses the result. It does not link Beads as a Go library. See the task store choice.
+The adapter calls the Beads Go API. It does not call the `bd` CLI for task operations. See the task store choice.
 
-| Port operation | Beads command |
+| Port operation | Beads API |
 |---|---|
-| `Create` | `bd create --graph <plan.json>` or `bd create … --deps … --metadata …` |
-| `Ready` | `bd ready --json` |
-| `Claim` | `bd update <id> --claim --json` |
-| `ClaimNext` | `bd ready --claim --json` |
-| `Heartbeat` | `bd heartbeat <id>` |
-| `Reclaim` | `bd reclaim` |
-| `Release` | `bd unclaim <id>` |
-| `Close` | `bd close <id> --reason …` |
-| `Get` | `bd show <id> --json` |
+| `Create` | `IssueLifecycle.Create`, with edges and `maid.*` metadata |
+| `Ready` | `IssueReader.Ready` |
+| `Claim` | `IssueClaimer.Claim` |
+| `Heartbeat` | `Heartbeater.Heartbeat` |
+| `Release` | `Releaser.Release` |
+| `Close` | `IssueLifecycle.Close` |
+| `Get` / `List` | `IssueReader.Get`, `IssueReader.List` |
 
 Native Beads fields that maid uses: `spec_id` (first linked requirement section), `acceptance_criteria`, `metadata`, `assignee`, dependencies.
 
 ### Initialisation and sharing
 
-maid runs `bd init --non-interactive --skip-agents --skip-hooks --quiet`. `--skip-agents` is required because `bd init` otherwise writes `AGENTS.md` and `CLAUDE.md`, and maid owns those files.
+maid creates `.beads/metadata.json`, `.beads/config.yaml` and `.beads/.gitignore`. It seeds the project identity with `Bootstrapper.Bootstrap`. It does not write `AGENTS.md` or git hooks, because maid owns those files.
 
 Tasks are part of the project and are shared in two ways:
 
@@ -155,11 +153,11 @@ Date: 2026-11-27. bd version 1.3.4, embedded Dolt mode. Reproduce with `spikes/b
 
 | Concern | Effect | Mitigation |
 |---|---|---|
-| Write latency about 0.45 seconds, serialised | Acceptable for tens of agents. Not for hundreds. | Measure again with server mode if needed. |
-| The `bd` binary is about 150 MB | Larger install. | Install `bd` separately. maid checks for it and reports the install command. |
-| The Go library needs cgo for embedded Dolt, and the module requires a newer Go than maid may use | Linking breaks the single static binary. | Use the CLI. |
-| `bd close` refuses when the actor is not the assignee | The merge queue cannot close an item as itself. | The adapter sets `BEADS_ACTOR` to the claim owner when it closes an item. |
-| Beads changes quickly | The CLI contract can change. | Pin a minimum `bd` version. Run adapter contract tests in CI. |
+| Embedded Dolt serialises writes | Many agents can queue writes. | The library opens the store for one operation. Measure with server mode if needed. |
+| The `bd` CLI is about 150 MB | Users may not want a second tool. | maid needs no `bd` for task operations. Keep `bd` optional for sync and spikes. |
+| Embedded Dolt needs cgo and ICU, and the module needs Go 1.27.3 | The binary is not static and needs ICU at run time. | Link ICU in the build. Use Go 1.27.3 or later. |
+| Beads refuses a close by an actor who is not the assignee | The merge queue cannot close an item as itself. | The adapter reads the assignee and uses it as the close actor. |
+| Beads changes quickly | The library API can change. | Pin an exact Beads version. Run adapter contract tests in CI. |
 
 ## Requirements
 
@@ -176,4 +174,4 @@ The scorer shall calculate scores in `internal/score`. Merge queue use of the sc
 The reporter shall build `maid status`.
 
 ### Current task store
-The task store shall use Beads through its CLI. Export to `.beads/issues.jsonl` and commit shall be a target.
+The task store shall use Beads through its Go library. Export to `.beads/issues.jsonl` and commit shall be a target.

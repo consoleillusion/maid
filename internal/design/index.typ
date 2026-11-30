@@ -3,7 +3,7 @@
 // chapters are added. The script passes mode=dark for the dark build and
 // cover=yes when design/cover_image.png exists.
 #import "@preview/cmarker:0.1.10"
-#import "@preview/merman:0.6.0": mermaid-profile, show-mermaid-blocks
+#import "@preview/mmdr:0.2.2": mermaid-svg
 
 #let sans = ("Inter", "Noto Sans", "Source Sans 3", "IBM Plex Sans", "DejaVu Sans", "Liberation Sans", "Arial")
 #let mono = ("JetBrains Mono", "DejaVu Sans Mono")
@@ -152,11 +152,32 @@
 #show table.cell.where(y: 0): set text(weight: "semibold")
 #show link: set text(fill: link-colour)
 // Mermaid fences become diagrams; other code keeps a grey block.
-#let diagrams = mermaid-profile(theme-preset: "editor", theme-appearance: if dark { "dark" } else { "light" })
-#let diagram = show-mermaid-blocks(profile: diagrams, document-context: true, width: 100%)
+// Keep the page palette, but let node and line accents carry colour in both modes.
+#let diagram-fill(c) = if dark { c.darken(70%) } else { c.lighten(85%) }
+#let diagram-theme = (
+  background: page-fill.to-hex(),
+  primary_color: diagram-fill(string-colour).to-hex(),
+  primary_text_color: ink.to-hex(),
+  primary_border_color: string-colour.to-hex(),
+  line_color: link-colour.to-hex(),
+  secondary_color: diagram-fill(number-colour).to-hex(),
+  tertiary_color: diagram-fill(link-colour).to-hex(),
+  edge_label_background: page-fill.to-hex(),
+  cluster_background: diagram-fill(link-colour).to-hex(),
+  cluster_border: link-colour.to-hex(),
+  sequence_actor_fill: diagram-fill(link-colour).to-hex(),
+  sequence_actor_border: link-colour.to-hex(),
+  sequence_actor_line: link-colour.to-hex(),
+  sequence_note_fill: diagram-fill(string-colour).to-hex(),
+  sequence_note_border: string-colour.to-hex(),
+  sequence_activation_fill: diagram-fill(number-colour).to-hex(),
+  sequence_activation_border: number-colour.to-hex(),
+  text_color: ink.to-hex(),
+)
+#let diagram(code) = image(bytes(mermaid-svg(code, theme: diagram-theme)), format: "svg", width: 100%)
 #show raw.where(block: true): it => {
   if it.lang == "mermaid" {
-    diagram(it)
+    diagram(it.text)
   } else {
     block(fill: code-fill, inset: 10pt, radius: 3pt, width: 100%, spacing: 1em, it)
   }

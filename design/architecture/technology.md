@@ -10,7 +10,7 @@ links: [constraints, profiles, overview, coding-style]
 
 ## Languages
 
-maid is written in Go. The build produces static binaries for Linux, macOS and Windows with `CGO_ENABLED=0`.
+maid is written in Go. The build produces binaries for Linux, macOS and Windows. Embedded Dolt uses cgo and ICU, so the binary links ICU.
 
 Installing maid in a project shall take one binary and one MCP configuration entry. maid shall not need the runtime of the target project.
 
@@ -18,7 +18,7 @@ Go gives simple concurrency. Beads, Dolt, Forgejo and Windshift are written in G
 
 | Item | Rule |
 |---|---|
-| Language | Go. maid builds and passes its tests with the two newest Go releases, as Go's release policy supports. |
+| Language | Go 1.27.3 or later. Beads sets the minimum version. |
 | Module path | `github.com/consoleillusion/maid` |
 | Target runtime | Not required in the project that installs maid. |
 
@@ -31,8 +31,8 @@ maid uses a library when it removes code that maid would otherwise maintain. Eac
 | MCP | `internal/mcp`: JSON-RPC 2.0 over stdio, tools only | The official Go MCP SDK adds resources, prompts, elicitation and streamable HTTP. |
 | Frontmatter | `internal/frontmatter`: the YAML subset that design files use | A full YAML parser. |
 | State | `internal/state`: JSON files in `.maid/` with `flock` | SQLite. |
-| Tasks | The `bd` CLI with JSON output behind the task port | A Beads library when its embedding API and pure-Go build are stable. |
+| Tasks | The Beads Go library with embedded Dolt behind the task port | Unchanged. |
 | Git | The `git` CLI. Do not use a Go git library. | Unchanged. |
 | Tools | Commands configured in `maid.json` | Defaults selected by a design profile. |
 
-Beads can be built without cgo with the `gms_pure_go` tag. Its library-embedding surface is still experimental, so the task port calls the `bd` CLI. Some validators, for example APE for ACE, are external programs.
+Beads can be built without cgo with the `gms_pure_go` tag, but that build opens only a server-mode store. maid links the library with cgo. It opens the store for one operation, so many processes can share one project. Some validators, for example APE for ACE, are external programs.

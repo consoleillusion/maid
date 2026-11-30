@@ -10,16 +10,8 @@ import (
 )
 
 // newBeads starts a Beads store in a temporary git repository.
-// The test is skipped when bd is not installed.
 func newBeads(t *testing.T) *Beads {
-	// Purpose: set up a real bd database for contract tests.
-	bin := os.Getenv("MAID_BD")
-	if bin == "" {
-		bin = "bd"
-	}
-	if _, err := exec.LookPath(bin); err != nil {
-		t.Skip("bd not installed; set MAID_BD to run the Beads contract tests")
-	}
+	// Purpose: set up a real Beads database for contract tests.
 	dir := t.TempDir()
 	for _, args := range [][]string{{"init", "-q"}, {"config", "user.email", "t@example.invalid"}, {"config", "user.name", "t"}} {
 		cmd := exec.Command("git", args...)
@@ -28,12 +20,15 @@ func newBeads(t *testing.T) *Beads {
 			t.Fatalf("git %v: %s", args, out)
 		}
 	}
-	b := &Beads{Dir: dir, Bin: bin}
+	b := &Beads{Dir: dir}
 	if err := b.Init(context.Background()); err != nil {
 		t.Fatal(err)
 	}
+	if !b.Initialised() {
+		t.Fatal("Init did not create a Beads workspace")
+	}
 	if _, err := os.Stat(dir + "/AGENTS.md"); err == nil {
-		t.Fatal("bd init wrote AGENTS.md")
+		t.Fatal("Init wrote AGENTS.md")
 	}
 	return b
 }
@@ -102,6 +97,6 @@ func TestMemoryContract(t *testing.T) {
 }
 
 func TestBeadsContract(t *testing.T) {
-	// Purpose: the Beads adapter obeys the port contract against real bd.
+	// Purpose: the Beads adapter obeys the port contract against embedded Dolt.
 	contract(t, newBeads(t))
 }

@@ -42,7 +42,6 @@ type Config struct {
 	FormatCheck     []string        `json:"format_check,omitempty"` // must exit 0 and print nothing
 	Lint            []string        `json:"lint,omitempty"`         // must exit 0
 	Budget          Budget          `json:"budget"`
-	Bd              string          `json:"bd,omitempty"`
 	PortRange       int             `json:"port_range,omitempty"` // ports per attempt
 	CodeReviewGraph CodeReviewGraph `json:"code_review_graph,omitempty"`
 }

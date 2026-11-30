@@ -1,57 +1,354 @@
 package tasks
 
 import (
-	"bytes"
 	"context"
+	"crypto/rand"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
-	"os/exec"
+	"path/filepath"
+	"regexp"
 	"strings"
-	"time"
+
+	"github.com/steveyegge/beads"
+	"github.com/steveyegge/beads/issueops"
 )
 
-// Beads is the task port adapter for the bd CLI.
+// Beads is the task port adapter for the Beads Go library.
+//
+// Each operation opens the embedded store and closes it again. Embedded Dolt
+// holds a file lock while it is open, and maid runs as many processes as there
+// are agents, so no process keeps the store open between calls.
 type Beads struct {
 	Dir string // project root
-	Bin string // path to bd; "bd" when empty
 }
 
-// Init initialises Beads in the project without touching AGENTS.md or git hooks.
+// actor is the provenance maid records for changes it makes on its own behalf.
+const actor = "maid"
+
+var prefixPart = regexp.MustCompile(`[^a-z0-9_]+`)
+
+// Init provisions a Beads workspace in the project without writing AGENTS.md,
+// git hooks or any of the files that belong to the project's own tooling.
 func (b *Beads) Init(ctx context.Context) error {
-	// Purpose: run bd init with the flags maid requires.
-	_, err := b.run(ctx, "", "init", "--non-interactive", "--skip-agents", "--skip-hooks", "--quiet")
+	// Purpose: create .beads/ and seed the identity that bd also reads.
+	dir := filepath.Join(b.Dir, ".beads")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return err
+	}
+	name := prefixPart.ReplaceAllString(strings.ToLower(filepath.Base(b.Dir)), "_")
+	name = strings.Trim(name, "_")
+	if name == "" {
+		name = "maid"
+	} else if name[0] < 'a' || name[0] > 'z' {
+		// Dolt database names must start with a letter.
+		name = "maid_" + name
+	}
+	id, err := projectID()
+	if err != nil {
+		return err
+	}
+	meta := map[string]string{
+		"database":      "dolt",
+		"backend":       "dolt",
+		"dolt_mode":     "embedded",
+		"dolt_database": name,
+		"project_id":    id,
+	}
+	if err := writeJSON(filepath.Join(dir, "metadata.json"), meta); err != nil {
+		return err
+	}
+	config := "# Beads configuration for this project.\nissue-prefix: " + name + "\n"
+	if err := os.WriteFile(filepath.Join(dir, "config.yaml"), []byte(config), 0o644); err != nil {
+		return err
+	}
+	if err := os.WriteFile(filepath.Join(dir, ".gitignore"), []byte(beadsGitignore), 0o644); err != nil {
+		return err
+	}
+	store, err := b.open(ctx)
+	if err != nil {
+		return err
+	}
+	defer store.Close()
+	verifier, err := store.InitVerifier()
+	if err != nil {
+		return err
+	}
+	identity, err := verifier.VerifyIdentity(ctx, issueops.VerifyIdentityRequest{})
+	if err != nil {
+		return err
+	}
+	if identity.Prefix != "" && identity.ProjectID != "" {
+		return nil
+	}
+	bootstrapper, err := store.Bootstrapper()
+	if err != nil {
+		return err
+	}
+	_, err = bootstrapper.Bootstrap(ctx, issueops.BootstrapRequest{Prefix: name, ProjectID: id})
 	return err
 }
 
 // Initialised reports whether the project has a Beads database.
 func (b *Beads) Initialised() bool {
-	// Purpose: check for the .beads folder.
-	st, err := os.Stat(b.Dir + "/.beads")
-	return err == nil && st.IsDir()
+	// Purpose: check for the metadata file that makes .beads a workspace.
+	st, err := os.Stat(filepath.Join(b.Dir, ".beads", "metadata.json"))
+	return err == nil && !st.IsDir()
 }
 
-type bdIssue struct {
-	ID           string          `json:"id"`
-	Title        string          `json:"title"`
-	Status       string          `json:"status"`
-	Assignee     string          `json:"assignee"`
-	LeaseExpires *time.Time      `json:"lease_expires_at"`
-	Metadata     json.RawMessage `json:"metadata"`
-	Dependencies []struct {
-		DependsOnID string `json:"depends_on_id"`
-		Type        string `json:"type"`
-	} `json:"dependencies"`
+// Create adds a work item and returns its ID.
+func (c *Beads) Create(ctx context.Context, n NewItem) (string, error) {
+	// Purpose: create one issue with maid metadata and blocking dependencies.
+	md, err := json.Marshal(map[string]Meta{"maid": n.Maid})
+	if err != nil {
+		return "", err
+	}
+	issue := &beads.Issue{
+		Title:              n.Title,
+		IssueType:          beads.TypeTask,
+		AcceptanceCriteria: n.Maid.Criteria,
+		Metadata:           md,
+	}
+	if len(n.Maid.Implements) > 0 {
+		issue.SpecID = n.Maid.Implements[0]
+	}
+	req := issueops.CreateRequest{
+		Actor:           actor,
+		DefaultPriority: true,
+		Issue:           issue,
+	}
+	for _, dep := range n.DependsOn {
+		req.Dependencies = append(req.Dependencies, issueops.CreateDependency{
+			TargetID: dep,
+			Type:     beads.DepBlocks,
+		})
+	}
+	store, err := c.open(ctx)
+	if err != nil {
+		return "", err
+	}
+	defer store.Close()
+	life, err := store.IssueLifecycle()
+	if err != nil {
+		return "", err
+	}
+	res, err := life.Create(ctx, req)
+	if err != nil {
+		return "", err
+	}
+	return res.Issue.ID, nil
 }
 
-func (i bdIssue) item() WorkItem {
-	// Purpose: convert a bd JSON issue into a WorkItem.
-	w := WorkItem{ID: i.ID, Title: i.Title, Status: i.Status, Assignee: i.Assignee}
-	if i.LeaseExpires != nil {
-		w.LeaseExpires = *i.LeaseExpires
+// Get returns one work item.
+func (c *Beads) Get(ctx context.Context, id string) (WorkItem, error) {
+	// Purpose: read one issue through the guarded reader.
+	store, err := c.open(ctx)
+	if err != nil {
+		return WorkItem{}, err
+	}
+	defer store.Close()
+	return get(ctx, store, id)
+}
+
+func get(ctx context.Context, store beads.Storage, id string) (WorkItem, error) {
+	reader, err := store.IssueReader()
+	if err != nil {
+		return WorkItem{}, err
+	}
+	detail, err := reader.Get(ctx, issueops.GetRequest{ID: id})
+	if errors.Is(err, beads.ErrNotFound) {
+		return WorkItem{}, ErrNotFound
+	}
+	if err != nil {
+		return WorkItem{}, err
+	}
+	w := item(&detail.Issue)
+	for _, d := range detail.Dependencies {
+		if d == nil {
+			continue
+		}
+		if d.DependencyType == "" || d.DependencyType == beads.DepBlocks {
+			w.DependsOn = append(w.DependsOn, d.ID)
+		}
+	}
+	return w, nil
+}
+
+// List returns open work, or all work when all is set.
+func (c *Beads) List(ctx context.Context, all bool) ([]WorkItem, error) {
+	// Purpose: list issues through the guarded reader.
+	store, err := c.open(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer store.Close()
+	reader, err := store.IssueReader()
+	if err != nil {
+		return nil, err
+	}
+	page, err := reader.List(ctx, issueops.ListRequest{Limit: intPtr(0), AllFlag: all})
+	if err != nil {
+		return nil, err
+	}
+	return items(page.Items), nil
+}
+
+// Ready returns items with no open blocker.
+func (c *Beads) Ready(ctx context.Context) ([]WorkItem, error) {
+	// Purpose: list unblocked work through the guarded reader.
+	store, err := c.open(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer store.Close()
+	reader, err := store.IssueReader()
+	if err != nil {
+		return nil, err
+	}
+	page, err := reader.Ready(ctx, issueops.ReadyRequest{
+		Limit: intPtr(0),
+		Sort:  string(beads.SortPolicyHybrid),
+	})
+	if err != nil {
+		return nil, err
+	}
+	return items(page.Items), nil
+}
+
+// Claim atomically claims an item for agent.
+func (c *Beads) Claim(ctx context.Context, id, who string) (WorkItem, error) {
+	// Purpose: claim with a compare-and-set and map a lost race to ErrConflict.
+	store, err := c.open(ctx)
+	if err != nil {
+		return WorkItem{}, err
+	}
+	defer store.Close()
+	claimer, err := store.IssueClaimer()
+	if err != nil {
+		return WorkItem{}, err
+	}
+	_, err = claimer.Claim(ctx, issueops.ClaimRequest{Actor: who, IssueID: id})
+	if errors.Is(err, beads.ErrAlreadyClaimed) || errors.Is(err, beads.ErrNotClaimable) {
+		return WorkItem{}, ErrConflict
+	}
+	if err != nil {
+		return WorkItem{}, err
+	}
+	return get(ctx, store, id)
+}
+
+// Heartbeat renews the lease.
+func (c *Beads) Heartbeat(ctx context.Context, id, who string) error {
+	// Purpose: renew the claim lease as the claiming agent.
+	store, err := c.open(ctx)
+	if err != nil {
+		return err
+	}
+	defer store.Close()
+	heartbeater, err := store.Heartbeater()
+	if err != nil {
+		return err
+	}
+	_, err = heartbeater.Heartbeat(ctx, issueops.HeartbeatRequest{Actor: who, IssueID: id})
+	if errors.Is(err, beads.ErrAlreadyClaimed) || errors.Is(err, beads.ErrNotClaimable) {
+		return ErrConflict
+	}
+	return err
+}
+
+// Release gives up a claim.
+func (c *Beads) Release(ctx context.Context, id, who string) error {
+	// Purpose: unclaim an item as the claiming agent.
+	store, err := c.open(ctx)
+	if err != nil {
+		return err
+	}
+	defer store.Close()
+	releaser, err := store.Releaser()
+	if err != nil {
+		return err
+	}
+	_, err = releaser.Release(ctx, issueops.ReleaseRequest{Actor: who, IssueID: id})
+	if errors.Is(err, issueops.ErrNotOwner) {
+		return ErrConflict
+	}
+	return err
+}
+
+// Close closes an item as its current assignee, so Beads accepts the close.
+func (c *Beads) Close(ctx context.Context, id, reason string) error {
+	// Purpose: close an item on behalf of the agent that holds it.
+	store, err := c.open(ctx)
+	if err != nil {
+		return err
+	}
+	defer store.Close()
+	it, err := get(ctx, store, id)
+	if err != nil {
+		return err
+	}
+	life, err := store.IssueLifecycle()
+	if err != nil {
+		return err
+	}
+	who := it.Assignee
+	if who == "" {
+		who = actor
+	}
+	_, err = life.Close(ctx, issueops.CloseRequest{Actor: who, IssueID: id, Reason: reason})
+	return err
+}
+
+// SetMeta replaces the maid metadata of an item.
+func (c *Beads) SetMeta(ctx context.Context, id string, m Meta) error {
+	// Purpose: store updated maid metadata, such as attempt counts.
+	md, err := json.Marshal(map[string]Meta{"maid": m})
+	if err != nil {
+		return err
+	}
+	store, err := c.open(ctx)
+	if err != nil {
+		return err
+	}
+	defer store.Close()
+	it, err := get(ctx, store, id)
+	if err != nil {
+		return err
+	}
+	life, err := store.IssueLifecycle()
+	if err != nil {
+		return err
+	}
+	who := it.Assignee
+	if who == "" {
+		who = actor
+	}
+	patch := issueops.IssuePatch{
+		Metadata: issueops.MetadataPatch{
+			Replace: issueops.Field[json.RawMessage]{Set: true, Value: md},
+		},
+	}
+	_, err = life.Update(ctx, issueops.UpdateRequest{Actor: who, IssueID: id, Patch: patch})
+	return err
+}
+
+func (c *Beads) open(ctx context.Context) (beads.Storage, error) {
+	// Purpose: open the project's embedded Beads store for one operation.
+	return beads.OpenBestAvailable(ctx, filepath.Join(c.Dir, ".beads"))
+}
+
+func item(i *beads.Issue) WorkItem {
+	// Purpose: convert a Beads issue into a WorkItem.
+	w := WorkItem{ID: i.ID, Title: i.Title, Status: string(i.Status), Assignee: i.Assignee}
+	if i.LeaseExpiresAt != nil {
+		w.LeaseExpires = *i.LeaseExpiresAt
 	}
 	for _, d := range i.Dependencies {
-		if d.Type == "" || d.Type == "blocks" {
+		if d == nil {
+			continue
+		}
+		if d.Type == "" || d.Type == beads.DepBlocks {
 			w.DependsOn = append(w.DependsOn, d.DependsOnID)
 		}
 	}
@@ -65,180 +362,59 @@ func (i bdIssue) item() WorkItem {
 	return w
 }
 
-// Create adds a work item and returns its ID.
-func (b *Beads) Create(ctx context.Context, n NewItem) (string, error) {
-	// Purpose: create one bd issue with maid metadata and dependencies.
-	md, err := json.Marshal(map[string]Meta{"maid": n.Maid})
-	if err != nil {
-		return "", err
-	}
-	args := []string{"create", n.Title, "--silent", "--metadata", string(md)}
-	if len(n.Maid.Implements) > 0 {
-		args = append(args, "--spec-id", n.Maid.Implements[0])
-	}
-	if n.Maid.Criteria != "" {
-		args = append(args, "--acceptance", n.Maid.Criteria)
-	}
-	if len(n.DependsOn) > 0 {
-		args = append(args, "--deps", strings.Join(n.DependsOn, ","))
-	}
-	out, err := b.run(ctx, "", args...)
-	if err != nil {
-		return "", err
-	}
-	return strings.TrimSpace(string(out)), nil
-}
-
-// Get returns one work item.
-func (b *Beads) Get(ctx context.Context, id string) (WorkItem, error) {
-	// Purpose: read one issue with bd show.
-	out, err := b.run(ctx, "", "show", id, "--json")
-	if err != nil {
-		if strings.Contains(err.Error(), "not found") {
-			return WorkItem{}, ErrNotFound
-		}
-		return WorkItem{}, err
-	}
-	items, err := decode(out)
-	if err != nil {
-		return WorkItem{}, err
-	}
-	if len(items) == 0 {
-		return WorkItem{}, ErrNotFound
-	}
-	return items[0], nil
-}
-
-// List returns open and in-progress items, or all items.
-func (b *Beads) List(ctx context.Context, all bool) ([]WorkItem, error) {
-	// Purpose: list issues with bd list.
-	args := []string{"list", "--json", "--limit", "0"}
-	if all {
-		args = append(args, "--all")
-	}
-	out, err := b.run(ctx, "", args...)
-	if err != nil {
-		return nil, err
-	}
-	return decode(out)
-}
-
-// Ready returns items with no open blocker.
-func (b *Beads) Ready(ctx context.Context) ([]WorkItem, error) {
-	// Purpose: list ready work with bd ready.
-	out, err := b.run(ctx, "", "ready", "--json", "--limit", "0")
-	if err != nil {
-		return nil, err
-	}
-	return decode(out)
-}
-
-// Claim atomically claims an item for agent.
-func (b *Beads) Claim(ctx context.Context, id, agent string) (WorkItem, error) {
-	// Purpose: claim with bd update --claim and map a lost race to ErrConflict.
-	out, err := b.run(ctx, agent, "update", id, "--claim", "--json")
-	if err != nil {
-		if strings.Contains(err.Error(), "already claimed") {
-			return WorkItem{}, ErrConflict
-		}
-		return WorkItem{}, err
-	}
-	items, err := decode(out)
-	if err != nil || len(items) == 0 {
-		return b.Get(ctx, id)
-	}
-	return items[0], nil
-}
-
-// Heartbeat renews the lease.
-func (b *Beads) Heartbeat(ctx context.Context, id, agent string) error {
-	// Purpose: renew the claim lease as the claiming agent.
-	_, err := b.run(ctx, agent, "heartbeat", id)
-	if err != nil && strings.Contains(err.Error(), "claimed by") {
-		return ErrConflict
-	}
-	return err
-}
-
-// Release gives up a claim.
-func (b *Beads) Release(ctx context.Context, id, agent string) error {
-	// Purpose: unclaim an item as the claiming agent.
-	_, err := b.run(ctx, agent, "unclaim", id)
-	return err
-}
-
-// Close closes an item as its current assignee, so bd accepts the close.
-func (b *Beads) Close(ctx context.Context, id, reason string) error {
-	// Purpose: close an item on behalf of the agent that holds it.
-	it, err := b.Get(ctx, id)
-	if err != nil {
-		return err
-	}
-	_, err = b.run(ctx, it.Assignee, "close", id, "--reason", reason)
-	return err
-}
-
-// SetMeta replaces the maid metadata of an item.
-func (b *Beads) SetMeta(ctx context.Context, id string, m Meta) error {
-	// Purpose: store updated maid metadata, such as attempt counts.
-	md, err := json.Marshal(map[string]Meta{"maid": m})
-	if err != nil {
-		return err
-	}
-	it, err := b.Get(ctx, id)
-	if err != nil {
-		return err
-	}
-	_, err = b.run(ctx, it.Assignee, "update", id, "--metadata", string(md))
-	return err
-}
-
-func (b *Beads) run(ctx context.Context, actor string, args ...string) ([]byte, error) {
-	// Purpose: run bd in the project folder as the given actor.
-	bin := b.Bin
-	if bin == "" {
-		bin = "bd"
-	}
-	cmd := exec.CommandContext(ctx, bin, args...)
-	cmd.Dir = b.Dir
-	cmd.Env = append(os.Environ(), "BD_NON_INTERACTIVE=1")
-	if actor != "" {
-		cmd.Env = append(cmd.Env, "BEADS_ACTOR="+actor)
-	}
-	var stdout, stderr bytes.Buffer
-	cmd.Stdout, cmd.Stderr = &stdout, &stderr
-	if err := cmd.Run(); err != nil {
-		msg := strings.TrimSpace(stderr.String())
-		if msg == "" {
-			msg = strings.TrimSpace(stdout.String())
-		}
-		if msg == "" {
-			msg = err.Error()
-		}
-		return nil, fmt.Errorf("bd %s: %s", args[0], msg)
-	}
-	return stdout.Bytes(), nil
-}
-
-func decode(out []byte) ([]WorkItem, error) {
-	// Purpose: decode a bd JSON array or object into work items.
-	out = bytes.TrimSpace(out)
-	if len(out) == 0 {
-		return nil, nil
-	}
-	var issues []bdIssue
-	if out[0] == '{' {
-		var one bdIssue
-		if err := json.Unmarshal(out, &one); err != nil {
-			return nil, err
-		}
-		issues = []bdIssue{one}
-	} else if err := json.Unmarshal(out, &issues); err != nil {
-		return nil, fmt.Errorf("decode bd output: %w", err)
-	}
-	items := make([]WorkItem, 0, len(issues))
+func items(issues []*beads.IssueWithCounts) []WorkItem {
+	// Purpose: convert a page of issues into work items.
+	out := make([]WorkItem, 0, len(issues))
 	for _, i := range issues {
-		items = append(items, i.item())
+		if i != nil && i.Issue != nil {
+			out = append(out, item(i.Issue))
+		}
 	}
-	return items, nil
+	return out
 }
+
+func intPtr(i int) *int { return &i }
+
+func projectID() (string, error) {
+	// Purpose: mint a v4 UUID for the Beads project identity.
+	var b [16]byte
+	if _, err := rand.Read(b[:]); err != nil {
+		return "", err
+	}
+	b[6] = (b[6] & 0x0f) | 0x40
+	b[8] = (b[8] & 0x3f) | 0x80
+	return fmt.Sprintf("%x-%x-%x-%x-%x", b[0:4], b[4:6], b[6:8], b[8:10], b[10:16]), nil
+}
+
+func writeJSON(path string, v any) error {
+	// Purpose: write one JSON file with stable formatting.
+	b, err := json.MarshalIndent(v, "", "  ")
+	if err != nil {
+		return err
+	}
+	b = append(b, '\n')
+	if err := os.WriteFile(path, b, 0o644); err != nil {
+		return fmt.Errorf("write %s: %w", path, err)
+	}
+	return nil
+}
+
+const beadsGitignore = `# Dolt database and runtime files managed by Beads.
+dolt/
+embeddeddolt/
+proxieddb/
+bd.sock
+bd.sock.startlock
+sync-state.json
+last-touched
+.exclusive-lock
+daemon.*
+push-state.json
+*.lock
+*.gate.lock*
+.local_version
+export-state/
+ephemeral.sqlite3*
+dolt-server.*
+# Config and metadata are tracked; the database is not.
+`

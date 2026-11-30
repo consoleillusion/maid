@@ -202,7 +202,7 @@ func service(root string) (*work.Service, error) {
 	if err != nil {
 		return nil, err
 	}
-	return work.New(root, cfg, &tasks.Beads{Dir: root, Bin: cfg.Bd}), nil
+	return work.New(root, cfg, &tasks.Beads{Dir: root}), nil
 }
 
 func initProject(ctx context.Context, root string) error {
@@ -244,10 +244,10 @@ func initProject(ctx context.Context, root string) error {
 	} else {
 		fmt.Println("maid commits to branch", cfg.Branch)
 	}
-	b := &tasks.Beads{Dir: root, Bin: cfg.Bd}
+	b := &tasks.Beads{Dir: root}
 	if !b.Initialised() {
 		if err := b.Init(ctx); err != nil {
-			return fmt.Errorf("%w (install bd: npm install -g @beads/bd)", err)
+			return fmt.Errorf("initialise Beads: %w", err)
 		}
 		fmt.Println("initialised Beads in .beads/")
 	}

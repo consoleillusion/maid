@@ -25,7 +25,9 @@ Run: `spikes/beads/run.sh [workdir]`. Requires `bd`, `git` and `python3`.
 
 ## Library check
 
-The Beads module (`github.com/steveyegge/beads`) has a small public Go API at the module root (`Open`, `OpenFromConfig`, issue claimer and query interfaces). Its own documentation says that most extensions should use SQL against the database. Embedded Dolt needs cgo; non-cgo builds support only server mode. The module needs a newer Go than 1.24. Result: use the CLI, not the library.
+The Beads module (`github.com/steveyegge/beads`) has a public Go API at the module root and in `issueops`. A fresh workspace opens from a small `metadata.json`. `Bootstrapper.Bootstrap` seeds the identity. The roles cover create, read, claim, heartbeat, release, close and metadata updates.
+
+Embedded Dolt needs cgo and ICU headers. A `CGO_ENABLED=0` build opens only a server-mode store. The pinned module needs Go 1.27.3. Result: link the library with cgo and Go 1.27.3. The adapter opens the store for one operation so many processes can share the project.
 
 ## Notes
 

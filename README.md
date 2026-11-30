@@ -26,7 +26,7 @@ cd your-project && maid init
 
 Or run maid without installing it: `nix run github:consoleillusion/maid -- init`.
 
-Without Nix, you need Go, git and [Beads](https://github.com/gastownhall/beads). `go install ./cmd/maid` puts the binary in `$(go env GOPATH)/bin` (usually `~/go/bin`). Add that folder to your `PATH`, or run maid with its full path.
+Without Nix, you need Go 1.27.3 or later, git and the ICU development headers. maid links [Beads](https://github.com/gastownhall/beads) as a Go library, so you do not install `bd` to use it. `go install ./cmd/maid` puts the binary in `$(go env GOPATH)/bin` (usually `~/go/bin`). Add that folder to your `PATH`, or run maid with its full path.
 
 ```sh
 maid init          # maid.json, .maid/, Beads, code graph
@@ -34,7 +34,7 @@ maid check         # check design/
 maid status
 ```
 
-Add maid to your MCP client as a stdio server with the command `maid mcp`, run in the project root. With Nix, `nix shell /path/to/maid#maid /path/to/maid#bd -c maid mcp` builds maid and bd from the flake, so the server always matches the checked-out commit. Keep the MCP command's stdout clean: anything else printed there breaks the protocol. Then tell the agent to call `maid_next`.
+Add maid to your MCP client as a stdio server with the command `maid mcp`, run in the project root. With Nix, `nix shell /path/to/maid#maid -c maid mcp` builds maid from the flake, so the server always matches the checked-out commit. Keep the MCP command's stdout clean: anything else printed there breaks the protocol. Then tell the agent to call `maid_next`.
 
 ## Code review graph
 

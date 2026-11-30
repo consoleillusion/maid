@@ -14,6 +14,7 @@ links: [vision, technology, overview]
 | Constraint | Source |
 |---|---|
 | maid is written in Go and ships as one binary for each platform. | Decision to write maid in Go. |
+| maid links the Beads Go library and embedded Dolt. | Decision to use Beads as a library. The binary links cgo and ICU. |
 | maid uses the MCP pull model. maid does not start agents. | Decision that agents pull work. |
 | maid must work with any MCP client that supports tools. Prompts, resources and elicitation are optional enhancements. | Goal: any agent, any language. |
 | maid must not require a network service to run. All state is in the project repository. Tasks are shared through the project's git remote. | Goals: reuse existing tools; no network service. |
@@ -27,6 +28,6 @@ links: [vision, technology, overview]
 |---|---|
 | A small model can complete a work item reliably when it has a context packet and failing acceptance tests. | The small-agent acceptance rate is below its target in trials. |
 | Acceptance tests that a large model writes are cheaper than the implementation and catch most wrong implementations. | Accepted work items are later found wrong more often than the rate set after the calibration benchmark. |
-| Beads can be the task store for v1. | Concurrent claims fail, or Beads changes its CLI contract often. See `spikes/beads/README.md`. |
+| Beads can be the task store for v1. | Concurrent claims fail, or Beads changes its library API often. See `spikes/beads/README.md`. |
 | git worktrees give enough isolation for parallel attempts on one machine. | Test suites need shared resources that the attempt environment and serial test rules do not cover. |
 | MCP clients pass the user's answers to maid without change. | Clients without elicitation change or skip answers. |

@@ -77,7 +77,7 @@ flowchart LR
     agent -->|"questions: natural language or elicitation"| user
     agent -->|"structured calls and commits"| maid
     maid -->|"structured response: next step"| agent
-    port -->|"bd CLI"| beads
+    port -->|"Beads library"| beads
 ```
 
 The agent is the only link between the user and maid. maid never starts agents. An agent calls `maid_next` and maid returns the current phase, the next step and the sections to read. Beads stores the work items behind the task port, so another store can replace it later.

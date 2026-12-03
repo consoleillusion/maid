@@ -17,7 +17,7 @@ This chapter defines the design book format and the writing styles that maid val
 
 ```text
 design/
-  index.md                  book metadata, design title and reading order
+  index.md                  design title and the files in reading order
   index.typ                 builds the light and dark PDFs from index.md
   cover_image.png           optional image on the title page
   part_image.png            optional image behind each part divider
@@ -44,7 +44,7 @@ design/
 
 Part and chapter names are lowercase words joined by hyphens. They do not contain position numbers. The order of the parts and chapters is the order in `index.md`.
 
-`index.md` holds only information that no other file holds: the book metadata, the design title and the reading order. The book metadata is in its frontmatter. Styles, summaries and links stay in the frontmatter of each chapter. Chapter names come from file names and titles from level-1 headings. The part comes from the folder name.
+`index.md` holds only information that no other file holds: the design title and the reading order. It has no frontmatter. Styles, summaries and links stay in the frontmatter of each chapter. Chapter names come from file names and titles from level-1 headings. The part comes from the folder name.
 
 Each project chooses its own parts.
 
@@ -89,7 +89,7 @@ If a writer does not have the information for a required section, then the write
 When the answer arrives, the writer shall record it in that section. maid shall not create a separate register of questions.
 
 ### Reading order
-The file `design/index.md` shall contain YAML frontmatter with the book metadata, the design title as a level-1 heading and a bulleted list of file paths, relative to `design/`, in reading order.
+The file `design/index.md` shall contain the design title as a level-1 heading and a bulleted list of file paths, relative to `design/`, in reading order.
 
 ### Links
 Each entry in the `links` field shall resolve to an existing chapter or section.

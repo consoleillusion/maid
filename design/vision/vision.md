@@ -153,7 +153,7 @@ sequenceDiagram
     end
 ```
 
-The agent submits a commit and maid applies it. The merge queue rebases the submission on the latest main branch and runs the format check, lint, owned-path check, acceptance-test protection check, the work item's acceptance tests and the full test suite. The commit is accepted only if its acceptance tests pass, no previously passing test fails, and its changes stay inside the work item's owned paths. The score ranks passing attempts and enforces a minimum, but tests decide acceptance. A tests item must be closed before its code item becomes ready, so tests always come first.
+The agent submits a commit and maid applies it. The merge queue rebases the submission on the latest main branch. It runs the format check, lint, owned-path check, acceptance-test protection check, the work item's acceptance tests and the full test suite. The commit is accepted only if its acceptance tests pass, no previously passing test fails, and its changes stay inside the work item's owned paths. The score ranks passing attempts and enforces a minimum, but tests decide acceptance. A tests item must be closed before its code item becomes ready, so tests always come first.
 
 ## Goals
 

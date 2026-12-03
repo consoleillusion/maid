@@ -270,7 +270,7 @@ The PDF shall place an inside cover after the title page and before the contents
 The design store shall contain every font that the PDF uses under `design/fonts/`, with a licence file for each, and the PDF build shall load them from there.
 
 ### Chapter and section labels
-The design store shall place an explicit raw-Typst label on the line after each chapter and section heading, named `<chapter>` for a chapter and `<chapter>:<section>` for a section.
+The design store shall place an explicit raw-Typst label on the line after each chapter and section heading, in the form `<!--raw-typst <chapter> -->` or `<!--raw-typst <chapter>:<section> -->`.
 
 ### Internal link syntax
 A link to another chapter or section shall use `#<chapter>` or `#<chapter>:<section>`.

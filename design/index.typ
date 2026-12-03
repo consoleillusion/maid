@@ -185,8 +185,6 @@
     }
   ]
   v(8mm)
-  line(length: 100%, stroke: 0.5pt + rule-colour)
-  v(4mm)
 }
 #show heading.where(level: 3): it => block(
   breakable: false,
@@ -345,16 +343,15 @@
 #let toc-chapter-entry(path) = block(
   above: 0mm,
   below: 0mm,
-  breakable: false,
   stack(spacing: toc-gap, ..toc-chapter-rows(path)),
 )
-// A part stays with its first chapter, and every line keeps the same gap.
+// Every line keeps the same gap and the contents flow across pages.
 #let toc-part-entry(part-index, part) = {
   let rows = (toc-part-row(part-index, part),)
   if part.chapters.len() > 0 {
     rows.push(toc-chapter-entry(part.chapters.first()))
   }
-  block(above: 0mm, below: 0mm, breakable: false, stack(spacing: toc-gap, ..rows))
+  block(above: 0mm, below: 0mm, stack(spacing: toc-gap, ..rows))
 }
 
 // Title page: an optional cover image fills the page behind the title.
@@ -387,9 +384,7 @@
 
 // Contents: parts, chapters and each chapter's sections.
 #text(23pt, font: grotesk, fill: ink)[Contents]
-#v(2mm)
-#line(length: 100%, stroke: 0.5pt + ink)
-#v(7mm)
+#v(6mm)
 #let toc-entries = ()
 #for (part-index, part) in book-parts.enumerate() {
   toc-entries.push(toc-part-entry(part-index, part))

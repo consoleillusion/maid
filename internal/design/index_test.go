@@ -141,7 +141,6 @@ func TestIndexTypModes(t *testing.T) {
 		`#show heading: set text(font: grotesk, weight: 400)`,
 		`small-label(font: grotesk)`,
 		`text(23pt, font: grotesk, fill: ink)[Contents]`,
-		`line(length: 100%, stroke: 0.5pt + ink)`,
 		`weight: 700`,
 		`Part #numbering("I", part-index + 1) · #part.name`,
 		`columns: (auto, 1fr, auto)`,
@@ -208,7 +207,7 @@ func TestIndexTypModes(t *testing.T) {
 	if strings.Contains(typ, "Inside cover") || strings.Contains(typ, "vision-summary") {
 		t.Error("the book must not render an inside cover")
 	}
-	for _, bad := range []string{"columns: (18mm, 1fr)", "accent.transparentize(60%)", "run.join([ · ])", "size: 7.6pt", `text(font: grotesk, size: 9pt, fill: muted)[Part`, `[ #lower(part.name)]`, "above: if part-index", "below: 0.8mm", "below: toc-gap", "book-meta", "cover-mark", "upper(title.first())", `sys.inputs.at("version"`} {
+	for _, bad := range []string{"columns: (18mm, 1fr)", "accent.transparentize(60%)", "run.join([ · ])", "size: 7.6pt", `text(font: grotesk, size: 9pt, fill: muted)[Part`, `[ #lower(part.name)]`, "above: if part-index", "below: 0.8mm", "below: toc-gap", "book-meta", "cover-mark", "upper(title.first())", `sys.inputs.at("version"`, `line(length: 100%, stroke: 0.5pt + ink)`, `line(length: 100%, stroke: 0.5pt + rule-colour)`} {
 		if strings.Contains(typ, bad) {
 			t.Errorf("the contents still contains %q", bad)
 		}

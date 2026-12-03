@@ -207,7 +207,7 @@ When a user selects a part entry in the contents, the PDF shall open that part d
 ### Contents colours
 <!--raw-typst #label("developer-docs:contents-colours") -->
 
-The contents shall use the text colour for every entry, page number and rule, and shall not use the accent, muted or faint colours.
+The contents shall use the text colour for every entry and page number, and shall not use the accent, muted or faint colours.
 
 ### Part title transparency
 <!--raw-typst #label("developer-docs:part-title-transparency") -->
@@ -312,7 +312,7 @@ The PDF shall use paragraph leading as the spacing between items of a tight list
 ### Chapter heading
 <!--raw-typst #label("developer-docs:chapter-heading") -->
 
-The PDF shall show each chapter title in a 23pt Schibsted Grotesk, with a full-width hairline rule 8mm below.
+The PDF shall show each chapter title in a 23pt Schibsted Grotesk with 8mm below and no rule.
 
 ### Section heading
 <!--raw-typst #label("developer-docs:section-heading") -->
@@ -479,7 +479,7 @@ If a link names a label that does not exist, then the PDF build shall fail.
 ### Contents title
 <!--raw-typst #label("developer-docs:contents-title") -->
 
-The PDF shall title the contents `Contents` in a 23pt Schibsted Grotesk with a hairline rule in the text colour beneath, and the first contents entry shall start on the same page as the title.
+The PDF shall title the contents `Contents` in a 23pt Schibsted Grotesk with no rule beneath, and the first contents entry shall start on the same page as the title.
 
 ### Contents part line
 <!--raw-typst #label("developer-docs:contents-part-line") -->
@@ -504,7 +504,7 @@ The contents shall draw a dot leader between the title and the page number on ev
 ### Contents pagination
 <!--raw-typst #label("developer-docs:contents-pagination") -->
 
-The contents shall keep a part line on the same page as its first chapter, keep a chapter line with its sections, and use the same vertical gap between every part, chapter and section line.
+The contents shall flow across pages without a gap, and shall use the same vertical gap between every part, chapter and section line.
 
 ### Contents link targets
 <!--raw-typst #label("developer-docs:contents-link-targets") -->

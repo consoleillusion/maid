@@ -39,7 +39,7 @@ The design is the source of truth. All agents and all humans read the same desig
 ## How maid works
 <!--raw-typst #label("vision:how-maid-works") -->
 
-maid has two loops and one chain. The agent asks the user for information that only the user has. The agent pulls work from maid. maid does not start agents.
+maid is an MCP server that guides an agent from a design specification to accepted code. The user talks to the agent, and the agent talks to maid. maid holds the design, the work items and the rules for accepting commits. maid has two loops and one chain: the agent asks the user for information that only the user has, and pulls work from maid. maid does not start agents.
 
 ### Agent and user
 <!--raw-typst #label("vision:agent-and-user") -->
@@ -59,11 +59,6 @@ The agent works in its own worktree. The agent submits a commit through `work_su
 The design is the source of truth. The roadmap shows the current state and the target state for each area. A milestone divides the roadmap into work items. Each code work item has a tests work item.
 
 The agent writes the tests first. The tests must fail before the code work item is ready. The merge queue accepts a commit when its tests pass and no other test fails.
-
-## How maid works
-<!--raw-typst #label("vision:how-maid-works-2") -->
-
-maid is an MCP server that guides an agent from a design specification to accepted code. The user talks to the agent. The agent talks to maid. maid holds the design, the work items and the rules for accepting commits.
 
 ### Participants
 <!--raw-typst #label("vision:participants") -->

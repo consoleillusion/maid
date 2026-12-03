@@ -45,4 +45,10 @@ func TestOwnVisionDescribesFlow(t *testing.T) {
 	if user < 0 || design < 0 || acceptance < 0 || !(user < design && design < acceptance) {
 		t.Errorf("diagram order must be user, design, acceptance; got %d, %d, %d", user, design, acceptance)
 	}
+	if got := strings.Count(text, "## How maid works"); got != 1 {
+		t.Errorf("design/vision/vision.md has %d How maid works sections, want 1", got)
+	}
+	if strings.Contains(text, "vision:how-maid-works-2") {
+		t.Error("design/vision/vision.md still has the duplicate How maid works label")
+	}
 }

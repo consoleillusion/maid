@@ -126,7 +126,7 @@ When the PDF is in light mode, the part title text shall have 25% transparency. 
 The part divider shall show the part number only in its small label, and the contents shall still name the part with its roman numeral.
 
 ### Part background
-When `design/part_image.png` exists, each part title page shall use it as a full-page background at 5% opacity in dark mode and 10% opacity in light mode. When the file does not exist, the part title page shall use the page colour alone.
+When `design/part_image.png` exists, each part divider page shall use it as a full-page background at 5% opacity in dark mode and 10% opacity in light mode, and otherwise shall use the page colour alone.
 
 ### Branding
 The PDF shall use the palette in `brand/visual-identity.md`. The design title shall be lowercase.

@@ -264,7 +264,7 @@ The PDF shall show a minor heading in a 10pt serif, with 6mm above and 2.5mm bel
 The PDF shall set every heading in regular weight and shall not transform headings to upper case.
 
 ### Inside cover
-The PDF shall place an inside cover after the title page and before the contents, showing the `eyebrow`, `subtitle`, two-line `summary` and `status · version · date` from `design/index.md`.
+The PDF shall place an inside cover after the title page and before the contents. The inside cover shall show `Design` as the eyebrow, the design title as the subtitle, the first paragraph of `design/vision/vision.md` as the two-line summary, and `status · version · DD/MM/YYYY` where version comes from `git describe --tags --always`, date comes from the source commit date, and status is `release` when the version is an exact tag and `draft` otherwise.
 
 ### Bundled fonts
 The design store shall contain the fonts Inter, JetBrains Mono and Source Serif 4 under `design/fonts/`, with a licence file for each, and the PDF build shall load them from there.

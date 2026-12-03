@@ -18,13 +18,14 @@ dark edition.
 
 ```text
 design/
+  index.md               the design title and the chapters in reading order
   index.typ              the only entrypoint and the only place with styling
-  style.typ              fonts, the label style and the page footer, shared by every page
-  TASKS.md               what is done and what is planned, as a checklist
   fonts/                 bundled fonts, with their licences
   <part>/<chapter>.md    one chapter per file, content only
-  <name>.pdf             the dark edition
-  <name>-light.pdf       the light edition
+scripts/
+  compile-pdf.sh         builds the light and dark PDFs
+<slug>-light.pdf         the light edition, in the project root
+<slug>-dark.pdf          the dark edition, in the project root
 ```
 
 - Chapters are Markdown and hold content only: no styling, no layout.
@@ -57,14 +58,11 @@ design/
 
 ## Order of pages
 
-1. **Cover.** No footer. A large mark (a character, letter or symbol chosen for the project)
-   in the top right, set very light (the accent mixed 10% into the page color), and the title
-   at the foot, large, in the serif, in the accent.
-2. **Inside cover.** No footer. A small label (the eyebrow, saying what kind of project it is),
-   the subtitle in the serif, a two-line summary in muted text at 78% width, then at the foot
-   a hairline rule and one small label: status · version · month and year.
-3. **Contents.**
-4. **The parts.** Each part opens on its own divider page, followed by its chapters, each
+1. **Cover.** No footer. A large mark (the first letter of the title, in upper case) in the top
+   right, set very light (the accent mixed 10% into the page color), the title at the foot,
+   large, in the serif, and a small label at the foot right: status · version · date.
+2. **Contents.**
+3. **The parts.** Each part opens on its own divider page, followed by its chapters, each
    starting on a new page.
 
 ## Contents
@@ -72,11 +70,10 @@ design/
 - Titled "Contents" in the serif at 23pt, with a hairline rule beneath.
 - Lists parts and chapters, with each chapter's sections run on beneath it as one muted line,
   separated by small dots. No dot leaders.
-- **Part line:** the roman numeral large (26pt) in the serif, in the accent at 40% opacity, in
-  an 18mm column. The serif's capital I must have a horizontal head and foot. The top of the
-  numeral is level with the top of the part title. The title is in the serif at 14pt; its page
-  number is on the right, on the title's baseline. A part line always stays on the same page
-  as its first chapter.
+- **Part line:** the roman numeral large (26pt) in Schibsted Grotesk, in the accent at 40%
+  opacity, in an 18mm column. The title is in Schibsted Grotesk at 14pt; its page number is on
+  the right, on the title's baseline. A part line always stays on the same page as its first
+  chapter.
 - **Chapter line:** the title at 9.6pt in the text color, indented to the title column, its
   page number on the right in the faint color. Its sections follow 1.6mm below, at 7.6pt in
   the muted color. A chapter never splits from its sections across pages, and there is 5mm
@@ -88,8 +85,8 @@ design/
 
 | Level | What | Style |
 | --- | --- | --- |
-| 1 | Part | Its own page: about 30% down, a small label "Part I", the title in the serif at 36pt, then a short accent rule (26pt long, 1.2pt thick). A page break before and after. |
-| 2 | Chapter | Starts a new page. The serif at 23pt, then a full-width hairline rule in the rule color, 8mm of space below. |
+| 1 | Part | Its own page, with no footer. The part number (`Part I`) in 9pt muted Schibsted Grotesk on the same line as the lowercase part name in 26pt Schibsted Grotesk, centered vertically. A page break before and after. |
+| 2 | Chapter | Starts a new page. The serif at 23pt, a full-width hairline rule in the rule color 8mm below, and 4mm of space below the rule. |
 | 3 | Section | The serif at 14.5pt, 9mm above and 4mm below, kept with what follows. |
 | 4 | Subsection | The serif at 11.5pt, 7mm above and 3mm below, kept with what follows. |
 | 5 | Minor | The serif at 10pt, 6mm above and 2.5mm below, kept with what follows. |
@@ -98,19 +95,20 @@ Headings are regular weight, never bold, and never in block capitals.
 
 ## Footer: the breadcrumbs
 
-Every page after the inside cover has a footer. On the left: the running title, the current
-part and the current chapter, lowercase, joined by " · " (for example
-`<book title> · <part> · <chapter>`), as a small tracked label in the text color. On the right:
-the page number in the muted color. The part and chapter are the ones in effect on that page,
-found from the last headings before it.
+Every contents and chapter page has a footer. A part divider has no footer. On the left: the
+running title, the current part and the current chapter, lowercase, joined by " · " (for
+example `<book title> · <part> · <chapter>`), as a small tracked label in the text color. On
+the right: the page number in the muted color. The part and chapter are the ones in effect on
+that page, found from the last headings before it.
 
 ## Page and type
 
-- A4, margins 22mm left and right, 26mm top, 28mm bottom.
-- Body text: a sans (Helvetica Neue, Arial, Liberation Sans) at 9.4pt, leading 0.78em,
-  paragraph spacing 1.05em, ragged right, no hyphenation.
-- Headings and display text: a serif, bundled in `design/fonts`.
-- Code: a mono (JetBrains Mono, DejaVu Sans Mono, Liberation Mono).
+- A4, margins 2.3cm left and right, 2.5cm top and bottom.
+- Body text: Inter at 9.4pt, leading 0.78em, paragraph spacing 1.05em, ragged right, no
+  hyphenation.
+- Headings and display text: Source Serif 4, bundled in `design/fonts`.
+- Part labels and part numbers: Schibsted Grotesk, bundled in `design/fonts`.
+- Code: JetBrains Mono, bundled in `design/fonts`.
 - Labels (eyebrows, table heads, footer): 6.8pt, weight 500, tracking 0.14em. Nothing in the
   book is ever transformed to upper case.
 - Strong text is weight 600.
@@ -139,8 +137,8 @@ found from the last headings before it.
 - **Links:** the accent color, underlined with a thin line in the accent at 45% opacity. Links
   in the contents are plain.
 - **Inline code:** the mono at 0.86em on a rounded highlight of the surface color.
-- **Code blocks:** the surface color, 3pt radius, 11pt by 10pt inset, the mono at 7.7pt. No
-  syntax colors.
+- **Code blocks:** the surface color, 3pt radius, 11pt by 10pt inset, the mono at 7.7pt.
+  Keywords, strings, numbers and comments use readable theme colors for the edition.
 - **Tables:** no vertical lines; a 0.8pt rule in the text color under the head row and 0.5pt
   rules in the rule color under every other row. Body text 8.2pt, the first column at weight
   500, the head row as small tracked labels (6.6pt, weight 600) in the faint color.
@@ -156,11 +154,21 @@ found from the last headings before it.
 
 ## Building
 
+Run `scripts/compile-pdf.sh`. It builds both editions with `--root . --font-path design/fonts`,
+derives `version`, `date` and `status` from git, and writes `<slug>-light.pdf` and
+`<slug>-dark.pdf` in the project root. `--dark-only` builds only the dark edition.
+
+The two commands it runs are:
+
 ```sh
-typst compile --root . --font-path design/fonts --input mode=dark  design/index.typ design/<name>.pdf
-typst compile --root . --font-path design/fonts --input mode=light design/index.typ design/<name>-light.pdf
+typst compile --root . --font-path design/fonts \
+  --input version="$(git describe --tags --always)" --input date="<DD/MM/YYYY>" \
+  --input status="<release|draft>" design/index.typ "<slug>-light.pdf"
+typst compile --root . --font-path design/fonts --input mode=dark \
+  --input version="$(git describe --tags --always)" --input date="<DD/MM/YYYY>" \
+  --input status="<release|draft>" design/index.typ "<slug>-dark.pdf"
 ```
 
-Wrap both commands in one script. Markdown is rendered with the cmarker package
+Markdown is rendered with the cmarker package
 (`@preview/cmarker`), with `h1-level: 2` so a chapter's `#` becomes a level-2 heading, and
 automatic heading labels turned off so the explicit labels above are the only ones.

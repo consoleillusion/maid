@@ -135,9 +135,7 @@ func TestIndexTypModes(t *testing.T) {
 		"height: auto",
 		`dx: -2.3cm`,
 		`dy: -2.5cm`,
-		`title.first()`,
-		`#small-label(fill: muted)[Design]`,
-		`vision-summary`,
+		`upper(title.first())`,
 		`book-meta`,
 		`#let breadcrumb(part, chapter)`,
 		`if part != ""`,
@@ -200,6 +198,9 @@ func TestIndexTypModes(t *testing.T) {
 	if strings.Contains(typ, "#let toc-chapter-entry(path) = block(\n  breakable: false,\n  sticky: true") ||
 		strings.Contains(typ, "#let toc-part-entry(part-index, part) = block(\n  breakable: false,\n  sticky: true") {
 		t.Error("contents entries must not be sticky, so the title shares its page with the first entry")
+	}
+	if strings.Contains(typ, "Inside cover") || strings.Contains(typ, "vision-summary") {
+		t.Error("the book must not render an inside cover")
 	}
 }
 

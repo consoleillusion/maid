@@ -111,26 +111,6 @@
   if m == none { path } else { m.captures.at(0) }
 }
 
-// The first paragraph of the vision chapter is the inside-cover summary.
-#let vision-summary = {
-  let has-vision = book-parts.any(part => part.chapters.any(path => path == "vision/vision.md"))
-  if not has-vision { "" } else {
-    let lines = strip-frontmatter(read("vision/vision.md")).split("\n")
-    let out = ()
-    let started = false
-    for line in lines {
-      let t = line.trim()
-      if not started {
-        if t == "" or t.starts-with("#") or t.starts-with("<!--") { continue }
-        started = true
-      }
-      if started and (t == "" or t.starts-with("#") or t.starts-with("<!--")) { break }
-      out.push(t)
-    }
-    out.join(" ")
-  }
-}
-
 // Section titles and their explicit labels, for the contents.
 #let chapter-sections(path) = {
   let lines = strip-frontmatter(read(path)).split("\n")
@@ -368,25 +348,15 @@
     #place(top + center, image("./cover_image.png", width: 100%, height: auto))
   ]
   #place(top + right, dx: -2.3cm, dy: 2.5cm)[
-    #text(font: serif, size: 54pt, fill: cover-mark, title.first())
+    #text(font: serif, size: 54pt, fill: cover-mark, upper(title.first()))
   ]
   #place(bottom + left, dx: 2.3cm, dy: -2.5cm)[
     #v(0.6em)
     #text(36pt, font: serif, fill: ink, title)
   ]
-]
-
-// Inside cover: eyebrow, subtitle, summary and the version line.
-#page(margin: (x: 2.3cm, y: 2.5cm), fill: page-fill, numbering: none, footer: none)[
-  #small-label(fill: muted)[Design]
-  #v(5mm)
-  #text(font: serif, size: 34pt, fill: ink, title)
-  #v(12mm)
-  #block(width: 78%)[
-    #text(size: 13pt, fill: muted, vision-summary)
+  #place(bottom + right, dx: -2.3cm, dy: -2.5cm)[
+    #small-label(fill: muted)[#book-meta]
   ]
-  #v(1fr)
-  #small-label(fill: muted)[#book-meta]
 ]
 
 #set page(

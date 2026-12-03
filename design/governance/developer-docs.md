@@ -387,10 +387,10 @@ The PDF shall show a minor heading in a 10pt serif, with 6mm above and 2.5mm bel
 
 The PDF shall set every heading in regular weight and shall not transform headings to upper case.
 
-### Inside cover
-<!--raw-typst #label("developer-docs:inside-cover") -->
+### Title page
+<!--raw-typst #label("developer-docs:title-page") -->
 
-The PDF shall place an inside cover after the title page and before the contents. The inside cover shall show `Design` as the eyebrow, the design title as the subtitle, the first paragraph of `design/vision/vision.md` as the two-line summary, and `status · version · DD/MM/YYYY` where version comes from `git describe --tags --always`, date comes from the source commit date, and status is `release` when the version is an exact tag and `draft` otherwise.
+The PDF shall start with a title page and no inside cover. The title page shall show the design title at the bottom left and `status · version · DD/MM/YYYY` as a small label at the bottom right, where version comes from `git describe --tags --always`, date comes from the source commit date, and status is `release` when the version is an exact tag and `draft` otherwise.
 
 ### Bundled fonts
 <!--raw-typst #label("developer-docs:bundled-fonts") -->
@@ -451,11 +451,6 @@ The contents shall keep a part line on the same page as its first chapter, keep 
 <!--raw-typst #label("developer-docs:contents-link-targets") -->
 
 Each contents entry shall link to an explicit `(page, x, y)` position and shall not link to a named destination.
-
-### Part numeral I
-<!--raw-typst #label("developer-docs:part-numeral-i") -->
-
-The part numeral's capital I shall have a horizontal head and foot, and its top shall be level with the top of the part title.
 
 ### Small labels
 <!--raw-typst #label("developer-docs:small-labels") -->

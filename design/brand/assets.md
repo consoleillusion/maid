@@ -7,4 +7,4 @@ links: []
 
 # Assets
 
-The PDF uses Inter and JetBrains Mono. Record licences for fonts, images and marks here.
+The PDF uses a display serif font, Inter and JetBrains Mono. The design store bundles these fonts under `design/fonts/` with their licences. Record licences for images and marks here.

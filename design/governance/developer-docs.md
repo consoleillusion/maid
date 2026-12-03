@@ -340,8 +340,8 @@ The design book shall describe the current state of the project and shall not de
 
 ## Requirements: book metadata
 
-### Book frontmatter
-The design store shall store the book metadata in the frontmatter of `design/index.md`, with the fields `eyebrow`, `subtitle`, `summary`, `status`, `version`, `date` and `mark`, where `date` is day/month/year.
+### Book metadata source
+The PDF build shall derive book metadata from the design store and git state. The PDF build shall not require user-defined book metadata fields.
 
 ### Cover mark
 The PDF shall show the `mark` from `design/index.md` in the top right of the title page, in the cover-mark shade.

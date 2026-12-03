@@ -267,7 +267,7 @@ The PDF shall set every heading in regular weight and shall not transform headin
 The PDF shall place an inside cover after the title page and before the contents, showing the `eyebrow`, `subtitle`, two-line `summary` and `status · version · date` from `design/index.md`.
 
 ### Bundled fonts
-The design store shall contain every font that the PDF uses under `design/fonts/`, with a licence file for each, and the PDF build shall load them from there.
+The design store shall contain the fonts Inter, JetBrains Mono and Source Serif 4 under `design/fonts/`, with a licence file for each, and the PDF build shall load them from there.
 
 ### Chapter and section labels
 The design store shall place an explicit raw-Typst label on the line after each chapter and section heading, in the form `<!--raw-typst <chapter> -->` or `<!--raw-typst <chapter>:<section> -->`.

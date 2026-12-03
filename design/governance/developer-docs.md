@@ -285,7 +285,7 @@ The PDF shall title the contents page `Contents` in a 23pt serif with a hairline
 The contents shall show each part numeral in a 26pt serif in the accent colour at 40% opacity, in an 18mm column.
 
 ### Contents part title
-The contents shall show each part title in a 14pt serif, with its page number on the title's baseline.
+The contents shall show each part title in a 14pt serif in the text colour, with its page number on the title's baseline.
 
 ### Contents chapter line
 The contents shall show each chapter title at 9.6pt in the text colour, indented to the title column, with its page number on the right in the faint colour.

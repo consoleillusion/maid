@@ -110,8 +110,8 @@ The PDF build logic shall exist in exactly one shell script.
 ### PDF contents
 The file `design/index.typ` shall read the title and the reading order from `design/index.md`, start a part at each new part folder, label each part `Part <roman> · <name>`, include each chapter with the cmarker package, use a sans-serif font for body text and a serif font for headings and display text, and start with a title page that shows the title at the bottom left.
 
-### Part title page
-The part title page shall show the lowercased part folder name in bold 30pt text.
+### Part divider
+The part divider shall place a small `Part <roman>` label about 30% down the page, the part title in a 36pt serif, and a 26pt × 1.2pt accent rule.
 
 ### Part contents links
 When a user selects a part entry in the contents, the PDF shall open that part title page.

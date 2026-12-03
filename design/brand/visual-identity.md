@@ -26,7 +26,7 @@ The palette has five colours. A project may choose its own accent and keep the p
 
 ## Type
 
-Body text uses a sans-serif font. Headings and display text use a serif font. The design store bundles the fonts that the PDF uses under `design/fonts/`, with their licences. The sans font list starts with Inter. The mono font list starts with JetBrains Mono. Fallbacks cover Linux, macOS and Windows.
+Body text uses Inter. Headings and display text use Source Serif 4. Code uses JetBrains Mono. The design store bundles these fonts under `design/fonts/`, with their licences. Fallbacks cover Linux, macOS and Windows.
 
 ## Syntax highlighting
 

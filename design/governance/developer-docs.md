@@ -167,8 +167,8 @@ The PDF shall start each chapter on a new page.
 ### Chapter title style
 The PDF shall show the chapter style in brackets in small type at the end of each chapter title.
 
-### Paragraph spacing
-The PDF shall set paragraph leading to 0.8em and paragraph spacing to 1em.
+### Body text
+The PDF shall set body text to 9.4pt with 0.78em leading, 1.05em paragraph spacing, ragged right and no hyphenation.
 
 ### List spacing
 The PDF shall use paragraph leading as the spacing between items of a tight list.

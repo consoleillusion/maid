@@ -6,5 +6,6 @@ links: []
 ---
 
 # Support
+<!--raw-typst #label("support") -->
 
 Record support windows, maintenance terms and end-of-life dates here.

@@ -6,5 +6,6 @@ links: []
 ---
 
 # Use Cases
+<!--raw-typst #label("use-cases") -->
 
 The progression in `vision.md` is the main journey. Record detailed use cases here.

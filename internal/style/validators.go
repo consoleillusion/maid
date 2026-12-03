@@ -82,6 +82,9 @@ func ValidateEARS(body string) []Finding {
 		if inFence {
 			continue
 		}
+		if strings.HasPrefix(t, "<!--") {
+			continue
+		}
 		if strings.HasPrefix(t, "## ") {
 			section = strings.ToLower(strings.TrimPrefix(t, "## "))
 			continue
@@ -90,8 +93,13 @@ func ValidateEARS(body string) []Finding {
 			continue
 		}
 		j := i + 1
-		for j < len(lines) && strings.TrimSpace(lines[j]) == "" {
-			j++
+		for j < len(lines) {
+			next := strings.TrimSpace(lines[j])
+			if next == "" || strings.HasPrefix(next, "<!--") {
+				j++
+				continue
+			}
+			break
 		}
 		if j >= len(lines) || strings.HasPrefix(lines[j], "#") {
 			out = append(out, Finding{i + 1, "ears-text", Error, "requirement has no text"})
@@ -141,6 +149,9 @@ func ValidateSBVR(body string) []Finding {
 	section := ""
 	for i, l := range strings.Split(body, "\n") {
 		t := strings.TrimSpace(l)
+		if strings.HasPrefix(t, "<!--") {
+			continue
+		}
 		if strings.HasPrefix(t, "## ") {
 			section = strings.ToLower(strings.TrimPrefix(t, "## "))
 			continue

@@ -6,5 +6,6 @@ links: []
 ---
 
 # Runbooks
+<!--raw-typst #label("runbooks") -->
 
 Record operational procedures here.

@@ -6,5 +6,6 @@ links: []
 ---
 
 # Deployment
+<!--raw-typst #label("deployment") -->
 
 `README.md` gives the current install commands. Record deployment environments here.

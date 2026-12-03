@@ -6,5 +6,6 @@ links: []
 ---
 
 # Decision Log
+<!--raw-typst #label("decision-log") -->
 
 Decisions stay in the chapters that they govern. Record change control here.

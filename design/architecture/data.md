@@ -6,5 +6,6 @@ links: []
 ---
 
 # Data
+<!--raw-typst #label("data") -->
 
 maid stores state in `.maid/` and Beads stores work items in `.beads/`. Record schemas and migrations here.

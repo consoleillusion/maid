@@ -6,5 +6,6 @@ links: []
 ---
 
 # Design System
+<!--raw-typst #label("design-system") -->
 
 maid has no UI component system. Record components and accessibility rules here.

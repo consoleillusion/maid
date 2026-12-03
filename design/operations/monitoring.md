@@ -6,5 +6,6 @@ links: []
 ---
 
 # Monitoring
+<!--raw-typst #label("monitoring") -->
 
 Record logs, metrics and service objectives here.

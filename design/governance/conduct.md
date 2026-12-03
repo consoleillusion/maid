@@ -6,5 +6,6 @@ links: []
 ---
 
 # Conduct
+<!--raw-typst #label("conduct") -->
 
 Record expected behaviour and the reporting path here.

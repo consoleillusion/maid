@@ -6,5 +6,6 @@ links: []
 ---
 
 # Setup
+<!--raw-typst #label("setup") -->
 
 `README.md` gives the current Nix and Go setup steps. Record the full environment here.

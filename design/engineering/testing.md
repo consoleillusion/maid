@@ -6,5 +6,6 @@ links: []
 ---
 
 # Testing
+<!--raw-typst #label("testing") -->
 
 The roadmap and work breakdown define the test hierarchy. Record coverage targets here.

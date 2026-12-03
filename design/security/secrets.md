@@ -6,5 +6,6 @@ links: []
 ---
 
 # Secrets
+<!--raw-typst #label("secrets") -->
 
 maid holds no API keys. Record key management here.

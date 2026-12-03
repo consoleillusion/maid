@@ -8,12 +8,15 @@ links: [definition-of-done, profiles]
 ---
 
 # Score
+<!--raw-typst #label("scoring") -->
 
 ## Purpose
+<!--raw-typst #label("scoring:purpose") -->
 
 Tests decide whether a submission is acceptable. The score decides which acceptable submission is best. Without size and dependency measures, a 1000-line solution and a 1-line solution that pass the same tests look the same. The score makes the difference visible.
 
 ## Components
+<!--raw-typst #label("scoring:components") -->
 
 | Component | Direction | Measure |
 |---|---|---|
@@ -27,49 +30,79 @@ Tests decide whether a submission is acceptable. The score decides which accepta
 | Untraced code | penalty | Changed code with no link to a requirement. |
 
 ## Requirements
+<!--raw-typst #label("scoring:requirements") -->
 
 ### Range
+<!--raw-typst #label("scoring:range") -->
+
 maid shall calculate the score of an attempt as a number from 0 to 100.
 
 ### Transparency
+<!--raw-typst #label("scoring:transparency") -->
+
 The score report shall list each component with its raw value, its normalised value, its weight and its contribution.
 
 ### Weights from the profile
+<!--raw-typst #label("scoring:weights-from-the-profile") -->
+
 maid shall read the component weights and the review band from the profile decision of the project.
 
 ### Score does not accept
+<!--raw-typst #label("scoring:score-does-not-accept") -->
+
 maid shall not accept a submission because of its score. A submission is accepted only when it meets the acceptance rule in the definition of done chapter and its score is not below the minimum score of the profile.
 
 ### Minimum score
+<!--raw-typst #label("scoring:minimum-score") -->
+
 If the score of a submission that meets the acceptance rule is below the minimum score of the profile, then the merge queue shall reject the submission.
 
 ### Relative size
+<!--raw-typst #label("scoring:relative-size") -->
+
 maid shall normalise the lines-of-code penalty by the changed-line budget of the work item, so that a work item with a larger budget is not penalised for the same relative size.
 
 ### Denied dependencies
+<!--raw-typst #label("scoring:denied-dependencies") -->
+
 If a submission adds a dependency that is on the deny list of the project, then the merge queue shall reject the submission.
 
 ### Language independence
+<!--raw-typst #label("scoring:language-independence") -->
+
 maid shall receive metrics from a metrics adapter in a common format, and shall not contain language-specific metric logic.
 
 ### Docs work items
+<!--raw-typst #label("scoring:docs-work-items") -->
+
 Where a work item has kind `docs`, maid shall score it with the docs component set from the profile, without lines-of-code and dependency penalties.
 
 ### History
+<!--raw-typst #label("scoring:history") -->
+
 maid shall store the score of each attempt with the agent, the model name reported by the agent, and the work item.
 
 ### Agent comparison
+<!--raw-typst #label("scoring:agent-comparison") -->
+
 When a human asks for agent performance, maid shall report acceptance rate, mean score and mean attempts for each agent and model.
 
 ### Calibration benchmark
+<!--raw-typst #label("scoring:calibration-benchmark") -->
+
 The maid repository shall contain a benchmark set of work items, each with known good and known bad solutions.
 
 ### Calibrated weights
+<!--raw-typst #label("scoring:calibrated-weights") -->
+
 Each built-in weight set shall rank every known good solution of the benchmark set above every known bad solution of the same work item.
 
 ## Requirements: formula
+<!--raw-typst #label("scoring:requirements-formula") -->
 
 ### Requirements: formula
+<!--raw-typst #label("scoring:requirements-formula-2") -->
+
 The scorer shall calculate the score with the formula in this section.
 
 ```text
@@ -86,9 +119,13 @@ round1     = round to one decimal place
 ```
 
 ### Balanced weights
+<!--raw-typst #label("scoring:balanced-weights") -->
+
 The scorer shall use the balanced weights ws = 0.4, wd = 0.3, wc = 0.3, wr = 0.2 and wb = 0.2 when the project configures no weights.
 
 ### Examples
+<!--raw-typst #label("scoring:examples") -->
+
 The scorer shall give the scores in the examples table for the given inputs.
 
 | Passed / total | Added | Deleted | Budget | Runtime deps | All pass | Score |
@@ -99,6 +136,7 @@ The scorer shall give the scores in the examples table for the given inputs.
 | 0 / 0 | 0 | 0 | 0 | 0 | yes | 100.0 |
 
 ## Go interface
+<!--raw-typst #label("scoring:go-interface") -->
 
 Package `internal/score` has no dependencies outside the standard library.
 
@@ -146,6 +184,9 @@ func ComplexityAdded(oldFuncs, newFuncs map[string]int) int
 ```
 
 ## Requirements: any language
+<!--raw-typst #label("scoring:requirements-any-language") -->
 
 ### Language-independent measures
+<!--raw-typst #label("scoring:language-independent-measures") -->
+
 Where no metrics adapter exists for a language, the scorer shall use the changed lines from git and the dependency changes from the manifest files go.mod, package.json, Cargo.toml, pyproject.toml and requirements.txt.

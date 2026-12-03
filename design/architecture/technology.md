@@ -7,8 +7,10 @@ links: [constraints, profiles, overview, coding-style]
 ---
 
 # Technology stack
+<!--raw-typst #label("technology") -->
 
 ## Languages
+<!--raw-typst #label("technology:languages") -->
 
 maid is written in Go. The build produces binaries for Linux, macOS and Windows. Embedded Dolt uses cgo and ICU, so the binary links ICU.
 
@@ -23,6 +25,7 @@ Go gives simple concurrency. Beads, Dolt, Forgejo and Windshift are written in G
 | Target runtime | Not required in the project that installs maid. |
 
 ## Libraries
+<!--raw-typst #label("technology:libraries") -->
 
 maid uses a library when it removes code that maid would otherwise maintain. Each dependency needs a clear reason and a MIT-compatible license. Checksum verification stays on. All shared components stay behind package boundaries, so an adapter can replace them.
 

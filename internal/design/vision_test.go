@@ -20,30 +20,28 @@ func TestOwnVisionDescribesFlow(t *testing.T) {
 		"### Agent and user",
 		"### Agent and maid",
 		"### Design to acceptance",
+		"### Participants",
+		"### Pipeline",
+		"### From commit to acceptance",
 		"```mermaid",
-		"flowchart TB",
+		"flowchart LR",
 		"user([User])",
-		`user -- "questions by elicitation and natural language" --> agent`,
-		`agent -. "answers in natural language or structured data" .-> user`,
-		`user -. "information" .-> design`,
-		`agent -- "records answers" --> design`,
-		`agent -- "structured calls" --> mcp`,
-		`mcp -. "structured response" .-> agent`,
-		`agent -- "commit" --> mcp`,
-		"design --> roadmap",
-		"roadmap --> milestone",
-		"milestone --> workitems",
-		"workitems --> acceptance",
-		"acceptance --> mergequeue",
-		`mergequeue -. "accept or reject" .-> mcp`,
+		"agent([Agent])",
+		`user -->|"answers: natural language or structured"| agent`,
+		`agent -->|"questions: natural language or elicitation"| user`,
+		`agent -->|"structured calls and commits"| maid`,
+		`maid -->|"structured response: next step"| agent`,
+		`a["Design spec"] --> b["Roadmap"] --> c["Milestones"] --> d["Areas"]`,
+		`e --> f["Failing tests"]`,
+		`g --> h(["Accepted by the merge queue"])`,
 	} {
 		if !strings.Contains(text, want) {
 			t.Errorf("design/vision/vision.md does not contain %q", want)
 		}
 	}
 	user := strings.Index(text, "user([User])")
-	design := strings.Index(text, "design[(design/)]")
-	acceptance := strings.Index(text, "acceptance[(Acceptance tests)]")
+	design := strings.Index(text, `a["Design spec"]`)
+	acceptance := strings.Index(text, `h(["Accepted by the merge queue"])`)
 	if user < 0 || design < 0 || acceptance < 0 || !(user < design && design < acceptance) {
 		t.Errorf("diagram order must be user, design, acceptance; got %d, %d, %d", user, design, acceptance)
 	}

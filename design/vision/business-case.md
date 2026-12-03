@@ -6,5 +6,6 @@ links: []
 ---
 
 # Business Case
+<!--raw-typst #label("business-case") -->
 
 The success measures in `vision.md` are the current case. Record maintenance economics here.

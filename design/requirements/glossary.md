@@ -8,10 +8,12 @@ links: [vision, developer-docs]
 ---
 
 # Glossary and business rules
+<!--raw-typst #label("glossary") -->
 
 Notation: **term** is a noun concept. _verb phrase_ is a fact type. Keywords are in plain text. See the style chapter at `brand/content-style.md#sbvr-structured-english`.
 
 ## Terms
+<!--raw-typst #label("glossary:terms") -->
 
 | Term | Definition |
 |---|---|
@@ -51,6 +53,7 @@ Notation: **term** is a noun concept. _verb phrase_ is a fact type. Keywords are
 | **port** | the interface that an **adapter** implements. |
 
 ## Fact types
+<!--raw-typst #label("glossary:fact-types") -->
 
 - **chapter** _is in_ **part**
 - **chapter** _uses_ **style**
@@ -66,6 +69,7 @@ Notation: **term** is a noun concept. _verb phrase_ is a fact type. Keywords are
 - **default decision** _comes from_ **profile**
 
 ## Business rules
+<!--raw-typst #label("glossary:business-rules") -->
 
 The rules below use the notation in this chapter. A **business rule** can use another notation.
 

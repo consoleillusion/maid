@@ -114,4 +114,17 @@ func TestRepositoryScriptUsesTemplate(t *testing.T) {
 	if !strings.Contains(template, `--input part-image=yes`) {
 		t.Errorf("template does not pass the part image input:\n%s", template)
 	}
+	for _, want := range []string{
+		`--root .`,
+		`--font-path design/fonts`,
+		`--input "version=${version:-unknown}"`,
+		`--input "date=${date}"`,
+		`--input "status=${status}"`,
+		`git describe --tags --always`,
+		`git describe --tags --exact-match`,
+	} {
+		if !strings.Contains(template, want) {
+			t.Errorf("template does not contain %q:\n%s", want, template)
+		}
+	}
 }

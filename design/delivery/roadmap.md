@@ -7,10 +7,12 @@ links: [phases, work-breakdown, definition-of-done, interfaces]
 ---
 
 # Roadmap
+<!--raw-typst #label("roadmap") -->
 
 Each area shows where the project is now and where it must be. The tasks for an area close the gap between the two columns. The design agent keeps the Now column true after each milestone.
 
 ## Work and test structure
+<!--raw-typst #label("roadmap:work-and-test-structure") -->
 
 The roadmap lists milestones and areas. Each area becomes one or more work units. A work unit has two Beads tasks.
 
@@ -102,6 +104,7 @@ describe("milestone 2: score and trial", () => {
 ```
 
 ## Milestone 1: design, tasks and merge queue
+<!--raw-typst #label("roadmap:milestone-1-design-tasks-and-merge-queue") -->
 
 | Area | Now | Target |
 |---|---|---|
@@ -118,6 +121,7 @@ describe("milestone 2: score and trial", () => {
 | Chapter edits | Agents change chapters directly; no status or approver is recorded | Same |
 
 ## Milestone 2: score and trial
+<!--raw-typst #label("roadmap:milestone-2-score-and-trial") -->
 
 | Area | Now | Target |
 |---|---|---|
@@ -126,6 +130,7 @@ describe("milestone 2: score and trial", () => {
 | Trial | Not run | Acceptance rate and cost of cheap agents measured |
 
 ## Milestone 3: any project
+<!--raw-typst #label("roadmap:milestone-3-any-project") -->
 
 | Area | Now | Target |
 |---|---|---|

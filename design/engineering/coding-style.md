@@ -7,8 +7,10 @@ links: [technology, overview, definition-of-done]
 ---
 
 # Coding style and commits
+<!--raw-typst #label("coding-style") -->
 
 ## Coding style
+<!--raw-typst #label("coding-style:coding-style") -->
 
 | Item | Rule |
 |---|---|
@@ -34,6 +36,7 @@ func ReadyItems(ctx context.Context, store TaskPort) ([]WorkItem, error) {
 ```
 
 ## Commits
+<!--raw-typst #label("coding-style:commits") -->
 
 Commits follow Conventional Commits.
 

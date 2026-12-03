@@ -6,5 +6,6 @@ links: []
 ---
 
 # Launch
+<!--raw-typst #label("launch") -->
 
 Record launch channels, timing and messages here.

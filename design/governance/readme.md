@@ -6,5 +6,6 @@ links: []
 ---
 
 # Readme
+<!--raw-typst #label("readme") -->
 
 `README.md` points to the design, the code and the tests. Keep it linked to every part of this book.

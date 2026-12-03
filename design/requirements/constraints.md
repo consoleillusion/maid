@@ -8,8 +8,10 @@ links: [vision, technology, overview]
 ---
 
 # Constraints and assumptions
+<!--raw-typst #label("constraints") -->
 
 ## Constraints
+<!--raw-typst #label("constraints:constraints") -->
 
 | Constraint | Source |
 |---|---|
@@ -23,6 +25,7 @@ links: [vision, technology, overview]
 | Each MCP client can start its own maid process. All shared state must be safe for many processes at the same time. | Decision that agents pull work. |
 
 ## Assumptions
+<!--raw-typst #label("constraints:assumptions") -->
 
 | Assumption | False if |
 |---|---|

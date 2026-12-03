@@ -6,5 +6,6 @@ links: []
 ---
 
 # Supply Chain
+<!--raw-typst #label("supply-chain") -->
 
 `go.sum`, Nix inputs and the release workflow are current controls. Record SBOM and signing here.

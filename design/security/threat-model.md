@@ -6,5 +6,6 @@ links: []
 ---
 
 # Threat Model
+<!--raw-typst #label("threat-model") -->
 
 Agents work in isolated worktrees and hold claims through leases. Record the threat model here.

@@ -6,5 +6,6 @@ links: []
 ---
 
 # Changelog
+<!--raw-typst #label("changelog") -->
 
 Record notable changes and release notes here.

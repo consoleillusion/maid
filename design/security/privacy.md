@@ -6,5 +6,6 @@ links: []
 ---
 
 # Privacy
+<!--raw-typst #label("privacy") -->
 
 All state stays in the project repository. Record data categories and retention here.

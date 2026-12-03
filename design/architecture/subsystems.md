@@ -6,5 +6,6 @@ links: []
 ---
 
 # Subsystems
+<!--raw-typst #label("subsystems") -->
 
 The architecture overview names every component. Record deeper subsystem designs here.

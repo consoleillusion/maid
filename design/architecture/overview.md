@@ -8,8 +8,10 @@ links: [constraints, definition-of-done, work-breakdown, technology]
 ---
 
 # Architecture and task store
+<!--raw-typst #label("overview") -->
 
 ## Context
+<!--raw-typst #label("overview:context") -->
 
 ```mermaid
 flowchart LR
@@ -28,6 +30,7 @@ flowchart LR
 Each MCP client starts its own maid process over stdio and uses tools. One shared `maid serve` process over streamable HTTP is a target; the modes would use the same shared state.
 
 ## Components
+<!--raw-typst #label("overview:components") -->
 
 | Component | Responsibility |
 |---|---|
@@ -46,6 +49,7 @@ Each MCP client starts its own maid process over stdio and uses tools. One share
 | Reporter | Builds `maid status` output. |
 
 ## Pull model
+<!--raw-typst #label("overview:pull-model") -->
 
 maid is a pull-based MCP server. Each agent connects, calls `maid_next` and claims work. Parallel work comes from more agents. maid does not start agents.
 
@@ -54,6 +58,7 @@ An MCP client cannot be started by a tool call. Starting agents needs API keys, 
 A user or a script starts N agents and points each at maid. Push can be added later as a separate component. Each client may start its own maid process, so all shared state must be safe for many processes.
 
 ## Process model
+<!--raw-typst #label("overview:process-model") -->
 
 - Many maid processes can run in one project at the same time.
 - All shared state is in the state store, the task store or git. No process keeps shared state in memory.
@@ -61,10 +66,12 @@ A user or a script starts N agents and points each at maid. Push can be added la
 - One process at a time runs the merge queue. The process holds an exclusive file lock. The operating system releases the lock if the process stops.
 
 ## Project assets
+<!--raw-typst #label("overview:project-assets") -->
 
 maid installs a small set of files in a new project. `design/index.typ` builds the book. `scripts/compile-pdf.sh` builds a light PDF and a dark PDF. `.github/workflows/release-design-pdf.yml` attaches the dark PDF to a major or minor release. `.gitattributes` marks PDFs as generated. maid does not overwrite these files when they already exist.
 
 ## State locations
+<!--raw-typst #label("overview:state-locations") -->
 
 | State | Location | In git |
 |---|---|---|
@@ -75,17 +82,20 @@ maid installs a small set of files in a new project. `design/index.typ` builds t
 | Worktrees | `.maid/worktrees/` | no |
 
 ## Scope decisions
+<!--raw-typst #label("overview:scope-decisions") -->
 
 - In v1, `maid serve` accepts connections only from the same machine. Agents on other machines are out of scope for v1.
 - The state store and the task store stay separate, so that the task port can use another adapter.
 
 ## Task store choice
+<!--raw-typst #label("overview:task-store-choice") -->
 
 The task store shall provide dependency-aware ready work, atomic claims and leases across many processes. maid links the Beads Go library behind the task port. It does not build a task tracker.
 
 The spike showed that Beads supports dependencies, claims, reclaim and metadata, and works with many processes. Embedded Dolt needs cgo and ICU. The build links both. maid opens the store for one operation and closes it, so the embedded file lock stays short.
 
 ## Task store port
+<!--raw-typst #label("overview:task-store-port") -->
 
 The task port is a Go interface. maid code uses only the port. The adapter is replaceable.
 
@@ -106,6 +116,7 @@ maid-specific fields (`implements`, `acceptance_tests`, `owns`, `reads`, `budget
 The `implements` field holds section paths in the design, such as `acceptance#accept`. It names the requirement by what it says, not by an assigned code.
 
 ## Beads adapter
+<!--raw-typst #label("overview:beads-adapter") -->
 
 The adapter calls the Beads Go API. It does not call the `bd` CLI for task operations. See the task store choice.
 
@@ -122,6 +133,7 @@ The adapter calls the Beads Go API. It does not call the `bd` CLI for task opera
 Native Beads fields that maid uses: `spec_id` (first linked requirement section), `acceptance_criteria`, `metadata`, `assignee`, dependencies.
 
 ### Initialisation and sharing
+<!--raw-typst #label("overview:initialisation-and-sharing") -->
 
 maid creates `.beads/metadata.json`, `.beads/config.yaml` and `.beads/.gitignore`. It seeds the project identity with `Bootstrapper.Bootstrap`. It does not write `AGENTS.md` or git hooks, because maid owns those files.
 
@@ -131,10 +143,12 @@ Tasks are part of the project and are shared in two ways:
 - maid writes `.beads/issues.jsonl` with `bd export` after each change to the tasks, and commits it. Humans and agents without `bd` can read the tasks in git.
 
 ### Tasks in git
+<!--raw-typst #label("overview:tasks-in-git") -->
 
 When maid creates, claims, closes or changes a work item, maid shall export the tasks to `.beads/issues.jsonl` and commit the file.
 
 ## Spike findings
+<!--raw-typst #label("overview:spike-findings") -->
 
 Date: 2026-11-27. bd version 1.3.4, embedded Dolt mode. Reproduce with `spikes/beads/run.sh`.
 
@@ -150,6 +164,7 @@ Date: 2026-11-27. bd version 1.3.4, embedded Dolt mode. Reproduce with `spikes/b
 | Leases | Present: `heartbeat`, `reclaim`, lease TTL. |
 
 ## Concerns
+<!--raw-typst #label("overview:concerns") -->
 
 | Concern | Effect | Mitigation |
 |---|---|---|
@@ -160,18 +175,29 @@ Date: 2026-11-27. bd version 1.3.4, embedded Dolt mode. Reproduce with `spikes/b
 | Beads changes quickly | The library API can change. | Pin an exact Beads version. Run adapter contract tests in CI. |
 
 ## Requirements
+<!--raw-typst #label("overview:requirements") -->
 
 ### stdio in milestone 1
+<!--raw-typst #label("overview:stdio-in-milestone-1") -->
+
 The MCP server shall use stdio and tools in milestone 1.
 
 ### HTTP target
+<!--raw-typst #label("overview:http-target") -->
+
 Where streamable HTTP is added, the MCP server shall accept only loopback connections.
 
 ### Current scorer component
+<!--raw-typst #label("overview:current-scorer-component") -->
+
 The scorer shall calculate scores in `internal/score`. Merge queue use of the score shall be a target.
 
 ### Current reporter component
+<!--raw-typst #label("overview:current-reporter-component") -->
+
 The reporter shall build `maid status`.
 
 ### Current task store
+<!--raw-typst #label("overview:current-task-store") -->
+
 The task store shall use Beads through its Go library. Export to `.beads/issues.jsonl` and commit shall be a target.

@@ -7,10 +7,12 @@ links: [developer-docs]
 ---
 
 # Writing styles
+<!--raw-typst #label("content-style") -->
 
 Each style below is registered in the design format. A chapter declares one style in its frontmatter. A fenced code block can declare another registered style with its language tag.
 
 ## Style registry
+<!--raw-typst #label("content-style:style-registry") -->
 
 The design is a living specification of the whole project, not a record of each change. Parts group chapters by area. One chapter covers one area. Sections are addressable, so a context packet can include one section of a large chapter.
 
@@ -19,10 +21,12 @@ Each chapter declares one style. An embedded block can declare another registere
 Writers learn several styles. Style cards stay short. Importers for Spec Kit, Kiro or OpenSpec can be added later.
 
 ## Simplified Technical English
+<!--raw-typst #label("content-style:simplified-technical-english") -->
 
 Based on ASD-STE100. maid checks the rules marked "checked". The full STE dictionary is not included. Where the project supplies an approved word list, maid also checks words.
 
 ### Rules
+<!--raw-typst #label("content-style:rules") -->
 
 | Rule | Checked |
 |---|---|
@@ -38,6 +42,7 @@ Based on ASD-STE100. maid checks the rules marked "checked". The full STE dictio
 | Write notes and warnings as separate sentences, not in brackets. | no |
 
 ### Examples
+<!--raw-typst #label("content-style:examples") -->
 
 | Incorrect | Correct |
 |---|---|
@@ -46,6 +51,7 @@ Based on ASD-STE100. maid checks the rules marked "checked". The full STE dictio
 | Work items (also called tasks or jobs) are claimed atomically. | One agent at a time can claim a work item. |
 
 ## EARS requirements
+<!--raw-typst #label("content-style:ears-requirements") -->
 
 Each requirement has a heading and one sentence. The heading names the behaviour. The sentence uses one of the patterns in the design format. A chapter that uses EARS places its requirements under a level-2 heading whose name starts with "Requirements"; maid validates the level-3 headings in those sections.
 
@@ -55,6 +61,7 @@ Each requirement has a heading and one sentence. The heading names the behaviour
 ```
 
 ### Rules
+<!--raw-typst #label("content-style:rules-2") -->
 
 - Use "shall" for each response. Do not use "should", "may" or "must".
 - Name one system: `maid`, or a component from the architecture.
@@ -64,6 +71,7 @@ Each requirement has a heading and one sentence. The heading names the behaviour
 - Do not explain the reason in the requirement. Put the reason in the chapter text.
 
 ### Examples
+<!--raw-typst #label("content-style:examples-2") -->
 
 | Incorrect | Correct |
 |---|---|
@@ -72,6 +80,7 @@ Each requirement has a heading and one sentence. The heading names the behaviour
 | Agents must not edit tests. | If a submission changes an acceptance test of its own work item, then the merge queue shall reject the submission. |
 
 ## SBVR Structured English
+<!--raw-typst #label("content-style:sbvr-structured-english") -->
 
 SBVR Structured English uses fonts to mark the parts of a statement. maid adapts them to Markdown.
 
@@ -85,6 +94,7 @@ A **business rule** states a constraint in the domain. This style is one notatio
 | Keyword | plain text | It is obligatory that, each |
 
 ### Definitions
+<!--raw-typst #label("content-style:definitions") -->
 
 Write definitions in a table with one bold term in each first cell.
 
@@ -95,6 +105,7 @@ Write definitions in a table with one bold term in each first cell.
 ```
 
 ### Rule keywords
+<!--raw-typst #label("content-style:rule-keywords") -->
 
 | Keyword | Meaning |
 |---|---|
@@ -106,6 +117,7 @@ Write definitions in a table with one bold term in each first cell.
 | each, some, at least one, at most one, exactly one | Quantifiers. |
 
 ### Rules
+<!--raw-typst #label("content-style:rules-3") -->
 
 - Define each term before a rule uses it.
 - Start each rule with a rule keyword.
@@ -114,6 +126,7 @@ Write definitions in a table with one bold term in each first cell.
 - Write one rule in each list item.
 
 ### Examples
+<!--raw-typst #label("content-style:examples-3") -->
 
 | Incorrect | Correct |
 |---|---|
@@ -121,6 +134,7 @@ Write definitions in a table with one bold term in each first cell.
 | Agents can't share a claim. | It is prohibited that two **agents** _hold_ a **claim** _on_ the same **work item** at the same time. |
 
 ## Gherkin
+<!--raw-typst #label("content-style:gherkin") -->
 
 Write Gherkin in a fenced block with the language tag `gherkin`. maid parses the block with a Gherkin parser.
 
@@ -136,6 +150,7 @@ Feature: <capability>
 ```
 
 ### Rules
+<!--raw-typst #label("content-style:rules-4") -->
 
 - Write one behaviour in each scenario.
 - Write exactly one `When` step in each scenario.
@@ -145,6 +160,7 @@ Feature: <capability>
 - Use `Scenario Outline` with `Examples` for the same behaviour with different values.
 
 ### Example
+<!--raw-typst #label("content-style:example") -->
 
 ```gherkin
 @atomic-claim
@@ -156,12 +172,14 @@ Scenario: Two agents claim the same work item
 ```
 
 ## Attempto Controlled English
+<!--raw-typst #label("content-style:attempto-controlled-english") -->
 
 ACE is a subset of English that the APE parser translates into first-order logic. A sentence that APE parses has one meaning.
 
 This card is a stub. The APE adapter is planned after v1. Until it exists, findings for this style are advice only.
 
 ### Rules
+<!--raw-typst #label("content-style:rules-5") -->
 
 - Write simple declarative sentences: subject, verb, object.
 - Use "every", "a", "no", "if … then" for quantification and conditions.
@@ -169,6 +187,7 @@ This card is a stub. The APE adapter is planned after v1. Until it exists, findi
 - Do not use pronouns that can refer to more than one noun.
 
 ### Example
+<!--raw-typst #label("content-style:example-2") -->
 
 ```ace
 Every work item that is ready has no open dependency.

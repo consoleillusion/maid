@@ -8,10 +8,13 @@ links: [phases, work-breakdown, definition-of-done, developer-docs]
 ---
 
 # MCP interface
+<!--raw-typst #label("interfaces") -->
 
 ## Tools
+<!--raw-typst #label("interfaces:tools") -->
 
 ### Always available
+<!--raw-typst #label("interfaces:always-available") -->
 
 maid has no roles. Any agent can call any tool and take any work item. `maid_next` returns the next step from the state of the project: design work while the design or the plan is incomplete, and work items when tasks are ready. The documentation recommends a capable agent for the first session, which records the current state, the target state and the tasks, but does not require one. The server also exposes the code-review-graph tools alongside its own.
 
@@ -24,6 +27,7 @@ maid has no roles. Any agent can call any tool and take any work item. `maid_nex
 | `maid_status` | `detail?` | Phase, chapter and work item states, test baseline, recent activity. |
 
 ### Design phases and review
+<!--raw-typst #label("interfaces:design-phases-and-review") -->
 
 | Tool | Input | Output |
 |---|---|---|
@@ -33,6 +37,7 @@ maid has no roles. Any agent can call any tool and take any work item. `maid_nex
 | `work_plan` | work items and dependencies | Created work items. |
 
 ### Build and verify phases
+<!--raw-typst #label("interfaces:build-and-verify-phases") -->
 
 | Tool | Input | Output |
 |---|---|---|
@@ -49,6 +54,7 @@ maid has no roles. Any agent can call any tool and take any work item. `maid_nex
 | `work_result` | `id` | Attempts and their reports. |
 
 ## Resources
+<!--raw-typst #label("interfaces:resources") -->
 
 Resources are a target. The implemented server exposes tools over stdio only.
 
@@ -60,6 +66,7 @@ Resources are a target. The implemented server exposes tools over stdio only.
 | `maid://work/{id}/packet` | The context packet of a claimed work item. |
 
 ## Prompts
+<!--raw-typst #label("interfaces:prompts") -->
 
 Prompts are a target. The implemented server exposes tools over stdio only.
 
@@ -69,35 +76,55 @@ Prompts are a target. The implemented server exposes tools over stdio only.
 | `pick-up-work` | Claim a work item and follow the build loop. |
 
 ## Requirements
+<!--raw-typst #label("interfaces:requirements") -->
 
 ### Tools baseline
+<!--raw-typst #label("interfaces:tools-baseline") -->
+
 The MCP server shall make every implemented operation available as a tool.
 
 ### Graph tools
+<!--raw-typst #label("interfaces:graph-tools") -->
+
 The MCP server shall expose the code-review-graph tools alongside its own tools.
 
 ### Resource and prompt targets
+<!--raw-typst #label("interfaces:resource-and-prompt-targets") -->
+
 Where resources or prompts are added, they shall only repeat operations that tools provide.
 
 ### Server instructions
+<!--raw-typst #label("interfaces:server-instructions") -->
+
 When a client connects, the MCP server shall send instructions that state the current phase and tell the agent to call `maid_next` first.
 
 ### Elicitation
+<!--raw-typst #label("interfaces:elicitation") -->
+
 Where the client supports elicitation, the MCP server shall ask the user its questions directly; otherwise the MCP server shall return the questions in the `ask_user` field of `maid_next`.
 
 ### Output formats
+<!--raw-typst #label("interfaces:output-formats") -->
+
 Each tool that returns structured data shall return JSON. `toon` output shall be a target.
 
 ### Agent identity
+<!--raw-typst #label("interfaces:agent-identity") -->
+
 Each tool call that changes state shall record an agent ID that the client supplies or that maid derives from the session. Recording the agent ID for `work_plan` shall be a target.
 
 ### Transports
+<!--raw-typst #label("interfaces:transports") -->
+
 The MCP server shall support stdio. Streamable HTTP shall be a target.
 
 ### Local HTTP only
+<!--raw-typst #label("interfaces:local-http-only") -->
+
 While maid runs in HTTP mode, the MCP server shall accept connections only on the loopback interface.
 
 ## maid_next contract
+<!--raw-typst #label("interfaces:maid_next-contract") -->
 
 | Field | Type | Meaning |
 |---|---|---|

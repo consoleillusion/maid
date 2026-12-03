@@ -6,5 +6,6 @@ links: []
 ---
 
 # Controls
+<!--raw-typst #label("controls") -->
 
 The merge queue enforces owned paths and acceptance tests. Record control mappings here.

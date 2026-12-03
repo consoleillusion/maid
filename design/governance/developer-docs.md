@@ -20,6 +20,8 @@ design/
   index.md                  design title and the files in reading order
   index.typ                 builds the light and dark PDFs from index.md
   cover_image.png           optional image on the title page
+  part_image.png            optional image behind each part divider
+  fonts/                    bundled display serif and mono fonts, with licences
   vision/
     <chapter-name>.md
   requirements/
@@ -265,7 +267,7 @@ The PDF shall set every heading in regular weight and shall not transform headin
 The PDF shall place an inside cover after the title page and before the contents, with an eyebrow, a subtitle, a two-line summary and `status · version · day/month/year`.
 
 ### Bundled fonts
-The design store shall contain the display serif font and the mono font under `design/fonts/`, with a licence file for each, and the PDF build shall load them from there.
+The design store shall contain every font that the PDF uses under `design/fonts/`, with a licence file for each, and the PDF build shall load them from there.
 
 ### Chapter and section labels
 The design store shall place an explicit raw-Typst label on the line after each chapter and section heading, named `<chapter>` for a chapter and `<chapter>:<section>` for a section.

@@ -14,14 +14,15 @@ The name of the tool is `maid`. Write it in lowercase in text, file names and co
 
 ## Palette
 
-| Item | Light mode | Dark mode |
+| Role | Light | Dark |
 |---|---|---|
-| Page background | `#fafafa` | `#222222` |
-| Text | `#000000` | `#fafafa` |
-| Code background | `#f5f5f5` | `#292929` |
-| Link | `#1f4e8c` | `#8ab4f8` |
-| Border | `luma(180)` | `#555555` |
-| Muted text | `luma(90)` | `#aaaaaa` |
+| Base (page) | `#f7f8f7` | `#1b1c1c` |
+| Surface (code fill) | `#ebecea` | `#252626` |
+| Accent | `#4a6a5c` | `#8fb4a1` |
+| Text | `#1c1d1c` | `#dcdfdf` |
+| Muted text | `#5a5b5a` | `#989a9a` |
+
+The palette has five colours. A project may choose its own accent and keep the page and surface close to neutral. Every other shade is mixed from these five in oklab. Faint is text mixed 45% into base. Rule is accent mixed 22% into base. Cover mark is accent mixed 10% into base.
 
 ## Type
 

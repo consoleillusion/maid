@@ -88,9 +88,16 @@
   out
 }
 
-// The breadcrumb names the design, the current part and the current chapter in lowercase.
-#let breadcrumb-part = state("breadcrumb-part", "")
-#let breadcrumb-chapter = state("breadcrumb-chapter", "")
+// The footer names the design, the current part (when there is one) and the
+// current chapter, in lowercase.
+#let breadcrumb(part, chapter) = context [
+  #text(8.5pt, fill: muted)[
+    #lower(title)
+    #if part != "" [#h(0.4em) · #h(0.4em) #lower(part)]
+    #h(0.4em) · #h(0.4em) #lower(chapter)
+    #h(1fr) #counter(page).display()
+  ]
+]
 #let chapter-style = state("chapter-style", "")
 #let chapter-title(path) = {
   let m = read(path).match(regex("(?m)^# +(.+?)\\s*$"))
@@ -195,10 +202,7 @@
 ]
 
 #set page(paper: "a4", margin: (x: 2.3cm, y: 2.5cm), fill: page-fill, numbering: "1",
-  footer: context [#text(8.5pt, fill: muted)[
-    #lower(title) #h(0.4em) · #h(0.4em) #lower(breadcrumb-part.get()) #h(0.4em) · #h(0.4em) #lower(breadcrumb-chapter.get())
-    #h(1fr) #counter(page).display()
-  ]])
+  footer: breadcrumb("", "Contents"))
 
 #show outline.entry.where(level: 1): it => {
   show link: set text(fill: ink)
@@ -210,13 +214,11 @@
   it
 }
 
-#breadcrumb-chapter.update("Contents")
 #text(20pt, weight: "semibold")[Contents]
 #v(0.8em)
 #outline(title: none, depth: 2, indent: auto)
 
 #for (part-index, part) in parts.enumerate() {
-  breadcrumb-part.update(if part.name != none { part.name } else { "" })
   if part.name != none {
     let label = "Part " + numbering("I", part-index + 1) + " · " + part.name
     page(
@@ -235,7 +237,8 @@
   for (chapter-index, path) in part.chapters.enumerate() {
     if chapter-index > 0 { pagebreak() }
     let dir = dir-of(path)
-    breadcrumb-chapter.update(chapter-title(path))
+    let part-label = if part.name != none { part.name } else { "" }
+    set page(footer: breadcrumb(part-label, chapter-title(path)))
     let (meta, body) = cmarker.render-with-metadata(
       read(path),
       metadata-block: "frontmatter-yaml",

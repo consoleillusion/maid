@@ -153,13 +153,13 @@ maid shall install the PDF template, the PDF build script, the release workflow 
 The file `.gitattributes` shall mark `*.pdf` as a generated artefact.
 
 ### Page breadcrumb
-Each page of the PDF shall show a footer breadcrumb in the form `<design title> · <part name> · <chapter title>`.
+Each page of the PDF shall show a footer breadcrumb in the form `<design title> · <part name> · <chapter title>`. When the current chapter has no part, the breadcrumb shall omit the part name and its separator.
 
 ### Breadcrumb sources
 The breadcrumb shall take the design title from `design/index.md`, the part name from the folder of the current chapter, and the chapter title from its level-1 heading.
 
 ### Contents breadcrumb
-The PDF footer shall show `Contents` as the chapter title on the contents page.
+The contents page shall show a footer breadcrumb in the form `<design title> · Contents`. The contents breadcrumb shall not include a part name.
 
 ### Chapter page breaks
 The PDF shall start each chapter on a new page.

@@ -23,7 +23,7 @@ design/
   index.typ                 builds the light and dark PDFs from index.md
   cover_image.png           optional image on the title page
   part_image.png            optional image behind each part divider
-  fonts/                    bundled display serif and mono fonts, with licences
+  fonts/                    bundled display serif, grotesk and mono fonts, with licences
   vision/
     <chapter-name>.md
   requirements/
@@ -153,12 +153,12 @@ The PDF build logic shall exist in exactly one shell script.
 ### PDF contents
 <!--raw-typst #label("developer-docs:pdf-contents") -->
 
-The file `design/index.typ` shall read the title and the reading order from `design/index.md`, start a part at each new part folder, label each part `Part <roman> · <name>`, include each chapter with the cmarker package, use a sans-serif font for body text and a serif font for headings and display text, and start with a title page that shows the title at the bottom left.
+The file `design/index.typ` shall read the title and the reading order from `design/index.md`, start a part at each new part folder, label each part `Part <roman> <name>`, include each chapter with the cmarker package, use Inter for body text, Source Serif 4 for headings and display text, and Schibsted Grotesk for part labels and part numbers, and start with a title page that shows the title at the bottom left.
 
 ### Part divider
 <!--raw-typst #label("developer-docs:part-divider") -->
 
-The part divider shall place a small `Part <roman>` label about 30% down the page, the part title in a 36pt serif, and a 26pt × 1.2pt accent rule.
+The part divider shall center `Part <roman>` in 9pt muted Schibsted Grotesk on the same line as the lowercase part name in 26pt Schibsted Grotesk, with no separator and no accent rule.
 
 ### Part contents links
 <!--raw-typst #label("developer-docs:part-contents-links") -->
@@ -173,7 +173,7 @@ When the contents shows a title, the PDF shall use the text colour and not a lin
 ### Part title transparency
 <!--raw-typst #label("developer-docs:part-title-transparency") -->
 
-When the PDF is in light mode, the part title text shall have 25% transparency. When the PDF is in dark mode, the part title text shall be opaque.
+When the PDF is in light mode, the part name shall use the text colour with no transparency. When the PDF is in dark mode, the part name shall also use the text colour.
 
 ### Part divider label
 <!--raw-typst #label("developer-docs:part-divider-label") -->
@@ -228,7 +228,7 @@ The file `.gitattributes` shall mark `*.pdf` as a generated artefact.
 ### Page breadcrumb
 <!--raw-typst #label("developer-docs:page-breadcrumb") -->
 
-Each page of the PDF shall show a footer breadcrumb in the form `<design title> · <part name> · <chapter title>`. When the current chapter has no part, the breadcrumb shall omit the part name and its separator.
+Each page of the PDF shall show a lowercase footer breadcrumb in the form `<design title> · <part name> · <chapter title>`. When the current chapter has no part, the breadcrumb shall omit the part name and its separator.
 
 ### Breadcrumb sources
 <!--raw-typst #label("developer-docs:breadcrumb-sources") -->
@@ -238,7 +238,7 @@ The breadcrumb shall take the design title from `design/index.md`, the part name
 ### Contents breadcrumb
 <!--raw-typst #label("developer-docs:contents-breadcrumb") -->
 
-The contents page shall show a footer breadcrumb in the form `<design title> · Contents`. The contents breadcrumb shall not include a part name.
+The contents page shall show a lowercase footer breadcrumb in the form `<design title> · contents`. The contents breadcrumb shall not include a part name.
 
 ### Chapter page breaks
 <!--raw-typst #label("developer-docs:chapter-page-breaks") -->
@@ -395,7 +395,7 @@ The PDF shall place an inside cover after the title page and before the contents
 ### Bundled fonts
 <!--raw-typst #label("developer-docs:bundled-fonts") -->
 
-The design store shall contain the fonts Inter, JetBrains Mono and Source Serif 4 under `design/fonts/`, with a licence file for each, and the PDF build shall load them from there.
+The design store shall contain the fonts Inter, Schibsted Grotesk, JetBrains Mono and Source Serif 4 under `design/fonts/`, with a licence file for each, and the PDF build shall load them from there.
 
 ### Chapter and section labels
 <!--raw-typst #label("developer-docs:chapter-and-section-labels") -->
@@ -415,17 +415,17 @@ If a link names a label that does not exist, then the PDF build shall fail.
 ### Contents title
 <!--raw-typst #label("developer-docs:contents-title") -->
 
-The PDF shall title the contents page `Contents` in a 23pt serif with a hairline rule beneath.
+The PDF shall title the contents `Contents` in a 23pt serif with a hairline rule beneath, and the first contents entry shall start on the same page as the title.
 
 ### Contents part numeral
 <!--raw-typst #label("developer-docs:contents-part-numeral") -->
 
-The contents shall show each part numeral in a 26pt serif in the accent colour at 40% opacity, in an 18mm column.
+The contents shall show each part numeral in a 26pt Schibsted Grotesk in the accent colour at 40% opacity, in an 18mm column.
 
 ### Contents part title
 <!--raw-typst #label("developer-docs:contents-part-title") -->
 
-The contents shall show each part title in a 14pt serif in the text colour, with its page number on the title's baseline.
+The contents shall show each part title in a 14pt Schibsted Grotesk in the text colour, with its page number on the title's baseline.
 
 ### Contents chapter line
 <!--raw-typst #label("developer-docs:contents-chapter-line") -->

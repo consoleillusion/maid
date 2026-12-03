@@ -353,13 +353,11 @@
 }
 #let toc-chapter-entry(path) = block(
   breakable: false,
-  sticky: true,
   below: 5mm,
   toc-chapter-row(path) + toc-section-row(path),
 )
 #let toc-part-entry(part-index, part) = block(
   breakable: false,
-  sticky: true,
   below: 3mm,
   toc-part-row(part-index, part) + v(2mm) + toc-chapter-entry(part.chapters.first()),
 )
@@ -431,7 +429,7 @@
     )[
       #v(1fr)
       #metadata(part.name)#label("toc-part-" + str(part-index))
-      #text(font: grotesk, size: 10pt, fill: muted)[Part #numbering("I", part-index + 1)]
+      #text(font: grotesk, size: 9pt, fill: muted)[Part #numbering("I", part-index + 1)]
       #text(font: grotesk, size: 26pt, fill: ink)[ #lower(part.name)]
       #v(1fr)
     ]

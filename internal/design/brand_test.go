@@ -27,3 +27,25 @@ func TestOwnBrandPalette(t *testing.T) {
 		}
 	}
 }
+
+// design section: developer-docs#bundled-fonts
+func TestOwnBundledFonts(t *testing.T) {
+	// Purpose: every font family the book names is bundled with its licence.
+	for _, name := range []string{
+		"Inter-Variable.ttf",
+		"Inter-Italic-Variable.ttf",
+		"SourceSerif4-Variable.ttf",
+		"SourceSerif4-Italic-Variable.ttf",
+		"JetBrainsMono-Variable.ttf",
+		"JetBrainsMono-Italic-Variable.ttf",
+		"SchibstedGrotesk-Variable.ttf",
+		"OFL-Inter.txt",
+		"OFL-SourceSerif4.txt",
+		"OFL-JetBrainsMono.txt",
+		"OFL-SchibstedGrotesk.txt",
+	} {
+		if _, err := os.Stat(filepath.Join("..", "..", Dir, "fonts", name)); err != nil {
+			t.Errorf("design/fonts/%s is missing", name)
+		}
+	}
+}

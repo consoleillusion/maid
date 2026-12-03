@@ -197,6 +197,10 @@ func TestIndexTypModes(t *testing.T) {
 	if again, err := EnsureIndexFiles(root); err != nil || len(again) != 0 {
 		t.Fatalf("second EnsureIndexFiles() = %v, %v; want no writes", again, err)
 	}
+	if strings.Contains(typ, "#let toc-chapter-entry(path) = block(\n  breakable: false,\n  sticky: true") ||
+		strings.Contains(typ, "#let toc-part-entry(part-index, part) = block(\n  breakable: false,\n  sticky: true") {
+		t.Error("contents entries must not be sticky, so the title shares its page with the first entry")
+	}
 }
 
 // heading-numbered scenario: maid's own design has no position numbers

@@ -30,7 +30,7 @@ The palette has five colours. A project may choose its own accent and keep the p
 ## Type
 <!--raw-typst #label("visual-identity:type") -->
 
-Body text uses Inter. Headings and display text use Source Serif 4. Code uses JetBrains Mono. The design store bundles these fonts under `design/fonts/`, with their licences. Fallbacks cover Linux, macOS and Windows.
+Body text uses Inter. Headings and display text use Source Serif 4. Part numbers and part labels use Schibsted Grotesk. Code uses JetBrains Mono. The design store bundles these fonts under `design/fonts/`, with their licences. Fallbacks cover Linux, macOS and Windows.
 
 ## Syntax highlighting
 <!--raw-typst #label("visual-identity:syntax-highlighting") -->

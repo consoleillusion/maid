@@ -173,8 +173,8 @@ The PDF shall set body text to 9.4pt with 0.78em leading, 1.05em paragraph spaci
 ### List spacing
 The PDF shall use paragraph leading as the spacing between items of a tight list.
 
-### Heading spacing
-The PDF shall place 1.4em before a chapter title and 0.7em after it.
+### Chapter heading
+The PDF shall show each chapter title in a 23pt serif, with a full-width hairline rule 8mm below.
 
 ### Section heading spacing
 The PDF shall place 1em before a section heading and 0.45em after it.

@@ -429,13 +429,12 @@
         ]
       ],
     )[
-      #v(7cm)
+      #v(1fr)
       #metadata(part.name)#label("toc-part-" + str(part-index))
-      #text(font: grotesk, size: 26pt, fill: accent.transparentize(60%))[
-        Part #numbering("I", part-index + 1) · #lower(part.name)
+      #text(font: grotesk, size: 26pt, fill: muted)[
+        Part #numbering("I", part-index + 1) #lower(part.name)
       ]
-      #v(5mm)
-      #rect(width: 26pt, height: 1.2pt, fill: accent)
+      #v(1fr)
     ]
   }
   for (chapter-index, path) in part.chapters.enumerate() {

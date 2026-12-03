@@ -114,7 +114,7 @@ The file `design/index.typ` shall read the title and the reading order from `des
 The part divider shall place a small `Part <roman>` label about 30% down the page, the part title in a 36pt serif, and a 26pt × 1.2pt accent rule.
 
 ### Part contents links
-When a user selects a part entry in the contents, the PDF shall open that part title page.
+When a user selects a part entry in the contents, the PDF shall open that part divider page.
 
 ### Contents colours
 When the contents shows a title, the PDF shall use the text colour and not a link colour.

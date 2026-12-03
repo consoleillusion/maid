@@ -112,9 +112,7 @@ func TestIndexTypModes(t *testing.T) {
 	typ := string(b)
 	for _, want := range []string{
 		`sys.inputs.at("mode"`,
-		`sys.inputs.at("version"`,
-		`sys.inputs.at("date"`,
-		`sys.inputs.at("status"`,
+		`#let title-case(s)`,
 		`#let base = if dark { rgb("#1b1c1c") } else { rgb("#f7f8f7") }`,
 		`#let surface = if dark { rgb("#252626") } else { rgb("#ebecea") }`,
 		`#let accent = if dark { rgb("#8fb4a1") } else { rgb("#4a6a5c") }`,
@@ -122,7 +120,6 @@ func TestIndexTypModes(t *testing.T) {
 		`#let muted = if dark { rgb("#989a9a") } else { rgb("#5a5b5a") }`,
 		`faint = color.mix((ink, 45%), (base, 55%), space: oklab)`,
 		`rule-colour = color.mix((accent, 22%), (base, 78%), space: oklab)`,
-		`cover-mark = color.mix((accent, 10%), (base, 90%), space: oklab)`,
 		`cover_image.png`,
 		`sys.inputs.at("part-image"`,
 		`part_image.png`,
@@ -131,12 +128,10 @@ func TestIndexTypModes(t *testing.T) {
 		`#box(width: 100%, height: 100%)`,
 		`place(top + left)`,
 		"bottom + left",
-		"width: 100%",
-		"height: auto",
-		`dx: -2.3cm`,
+		`width: 100%, height: 100%, fit: "cover"`,
+		`dx: 2.3cm`,
 		`dy: -2.5cm`,
-		`upper(title.first())`,
-		`book-meta`,
+		`title-case(it.body)`,
 		`#let breadcrumb(part, chapter)`,
 		`if part != ""`,
 		`Contents`,
@@ -154,7 +149,8 @@ func TestIndexTypModes(t *testing.T) {
 		`repeat(text(fill: ink)[.])`,
 		`size: 9.6pt`,
 		`#let toc-gap = 2mm`,
-		`below: toc-gap`,
+		`stack(spacing: toc-gap`,
+		`part.chapters.slice(1)`,
 		`inset: (left: 12mm)`,
 		`align(center)[#text(font: grotesk, size: 26pt, fill: ink)[#lower(part.name)]]`,
 		`part-title-ink`,
@@ -212,7 +208,7 @@ func TestIndexTypModes(t *testing.T) {
 	if strings.Contains(typ, "Inside cover") || strings.Contains(typ, "vision-summary") {
 		t.Error("the book must not render an inside cover")
 	}
-	for _, bad := range []string{"columns: (18mm, 1fr)", "accent.transparentize(60%)", "run.join([ · ])", "size: 7.6pt", `text(font: grotesk, size: 9pt, fill: muted)[Part`, `[ #lower(part.name)]`, "above: if part-index", "part.chapters.slice(1)", "below: 0.8mm"} {
+	for _, bad := range []string{"columns: (18mm, 1fr)", "accent.transparentize(60%)", "run.join([ · ])", "size: 7.6pt", `text(font: grotesk, size: 9pt, fill: muted)[Part`, `[ #lower(part.name)]`, "above: if part-index", "below: 0.8mm", "below: toc-gap", "book-meta", "cover-mark", "upper(title.first())", `sys.inputs.at("version"`} {
 		if strings.Contains(typ, bad) {
 			t.Errorf("the contents still contains %q", bad)
 		}

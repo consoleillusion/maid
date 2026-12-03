@@ -25,12 +25,12 @@ The name of the tool is `maid`. Write it in lowercase in text, file names and co
 | Text | `#1c1d1c` | `#dcdfdf` |
 | Muted text | `#5a5b5a` | `#989a9a` |
 
-The palette has five colours. A project may choose its own accent and keep the page and surface close to neutral. Every other shade is mixed from these five in oklab. Faint is text mixed 45% into base. Rule is accent mixed 22% into base. Cover mark is accent mixed 10% into base.
+The palette has five colours. A project may choose its own accent and keep the page and surface close to neutral. Every other shade is mixed from these five in oklab. Faint is text mixed 45% into base. Rule is accent mixed 22% into base.
 
 ## Type
 <!--raw-typst #label("visual-identity:type") -->
 
-Body text uses Inter. Titles, the contents, the breadcrumbs, part numbers and part labels use Schibsted Grotesk. The cover title and cover mark use Source Serif 4. Code uses JetBrains Mono. The design store bundles these fonts under `design/fonts/`, with their licences. Fallbacks cover Linux, macOS and Windows.
+Body text uses Inter. Titles, the contents, the breadcrumbs, part numbers and part labels use Schibsted Grotesk. The cover title uses Source Serif 4. Code uses JetBrains Mono. The design store bundles these fonts under `design/fonts/`, with their licences. Fallbacks cover Linux, macOS and Windows.
 
 ## Syntax highlighting
 <!--raw-typst #label("visual-identity:syntax-highlighting") -->
@@ -40,4 +40,4 @@ Code blocks use theme colours that are readable on both page backgrounds. The li
 ## Page layout
 <!--raw-typst #label("visual-identity:page-layout") -->
 
-The PDF title page places the title at the bottom-left margin and the derived metadata at the bottom-right margin. When `design/cover_image.png` exists, the image fills the page width behind the title. The developer documentation chapter specifies the layout.
+The PDF title page places the title at the bottom-left margin. When `design/cover_image.png` exists, the image fills the page behind the title. The developer documentation chapter specifies the layout.

@@ -33,23 +33,9 @@ title="$(awk '/^# /{print substr($0, 3); exit}' design/index.md)"
 slug="$(printf '%s' "${title:-design}" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g; s/^-+|-+$//g')"
 [[ -n "$slug" ]] || slug=design
 
-version="$(git describe --tags --always 2>/dev/null || true)"
-status=draft
-if git describe --tags --exact-match >/dev/null 2>&1; then
-  status=release
-fi
-source_date="$(git log -1 --format=%cs 2>/dev/null || true)"
-date=""
-if [[ "$source_date" =~ ^([0-9]{4})-([0-9]{2})-([0-9]{2})$ ]]; then
-  date="${BASH_REMATCH[3]}/${BASH_REMATCH[2]}/${BASH_REMATCH[1]}"
-fi
-
 inputs=(
   --root .
   --font-path design/fonts
-  --input "version=${version:-unknown}"
-  --input "date=${date}"
-  --input "status=${status}"
 )
 if [[ -f design/cover_image.png ]]; then
   inputs+=(--input cover=yes)

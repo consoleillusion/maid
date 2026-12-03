@@ -1,7 +1,7 @@
 // Builds the design as one PDF: scripts/compile-pdf.sh
 // The chapter order comes from index.md, so this file does not change when
-// chapters are added. The script passes mode=dark for the dark build,
-// cover=yes when design/cover_image.png exists and the book metadata from git.
+// chapters are added. The script passes mode=dark for the dark build and
+// cover=yes when design/cover_image.png exists.
 #import "@preview/cmarker:0.1.10"
 #import "@preview/mmdr:0.2.2": mermaid-svg
 
@@ -14,9 +14,6 @@
 #let dark = sys.inputs.at("mode", default: "light") == "dark"
 #let cover = sys.inputs.at("cover", default: "") == "yes"
 #let part-image = sys.inputs.at("part-image", default: "") == "yes"
-#let version = sys.inputs.at("version", default: "unknown")
-#let date = sys.inputs.at("date", default: "")
-#let status = sys.inputs.at("status", default: "draft")
 
 // Five palette colours per edition. Every other shade is mixed in oklab.
 #let base = if dark { rgb("#1b1c1c") } else { rgb("#f7f8f7") }
@@ -26,7 +23,6 @@
 #let muted = if dark { rgb("#989a9a") } else { rgb("#5a5b5a") }
 #let faint = color.mix((ink, 45%), (base, 55%), space: oklab)
 #let rule-colour = color.mix((accent, 22%), (base, 78%), space: oklab)
-#let cover-mark = color.mix((accent, 10%), (base, 90%), space: oklab)
 #let page-fill = base
 #let part-title-ink = if dark { ink } else { ink.transparentize(25%) }
 #let link-colour = accent
@@ -106,9 +102,34 @@
   out
 }
 
+// Title case every title, but keep the brand name lowercase.
+#let minor-words = ("a", "an", "and", "as", "at", "but", "by", "for", "from", "in", "into", "nor", "of", "on", "onto", "or", "over", "per", "the", "to", "up", "via", "with")
+#let brand-words = ("maid", "maid_next")
+#let plain-text(s) = {
+  if type(s) == str { s }
+  else if type(s) == content {
+    let fields = s.fields()
+    if "text" in fields { fields.text }
+    else if "children" in fields { fields.children.map(plain-text).join("") }
+    else if repr(s.func()) == "space" { " " }
+    else { "" }
+  } else { str(s) }
+}
+#let title-case(s) = {
+  s = plain-text(s)
+  let words = s.split(" ")
+  words.enumerate().map(((i, w)) => {
+    if w == "" { return w }
+    let low = lower(w)
+    if brand-words.contains(low) { return low }
+    if i > 0 and i < words.len() - 1 and minor-words.contains(low) { return low }
+    upper(w.first()) + w.slice(1)
+  }).join(" ")
+}
+
 #let chapter-title(path) = {
   let m = read(path).match(regex("(?m)^# +(.+?)\\s*$"))
-  if m == none { path } else { m.captures.at(0) }
+  if m == none { path } else { title-case(m.captures.at(0)) }
 }
 
 // Section titles and their explicit labels, for the contents.
@@ -131,7 +152,7 @@
         if m != none { label-name = m.captures.at(0) }
         break
       }
-      out.push((title: heading, label: label-name))
+      out.push((title: title-case(heading), label: label-name))
     }
     i += 1
   }
@@ -147,9 +168,6 @@
 // A small tracked label, used for eyebrows, breadcrumbs and table heads.
 #let small-label(fill: muted, font: sans, body) = text(font: font, size: 6.8pt, weight: 500, tracking: 0.14em, fill: fill, body)
 
-#let source-date = if date == "" { "" } else { date }
-#let book-meta = (status, version, source-date).filter(s => s != "").join(" · ")
-
 #set document(title: title)
 #set text(font: sans, size: 9.4pt, lang: "en", fill: ink, hyphenate: false)
 #set par(justify: false, leading: 0.78em, spacing: 1.05em)
@@ -160,7 +178,7 @@
 #show heading.where(level: 2): it => context {
   let style = chapter-style.get()
   block(width: 100%)[
-    #text(23pt, it.body)
+    #text(23pt, title-case(it.body))
     #if style != "" {
       h(0.6em)
       small-label(fill: muted)[(#style)]
@@ -175,21 +193,21 @@
   sticky: true,
   above: 9mm,
   below: 4mm,
-  text(14.5pt, it.body),
+  text(14.5pt, title-case(it.body)),
 )
 #show heading.where(level: 4): it => block(
   breakable: false,
   sticky: true,
   above: 7mm,
   below: 3mm,
-  text(11.5pt, it.body),
+  text(11.5pt, title-case(it.body)),
 )
 #show heading.where(level: 5): it => block(
   breakable: false,
   sticky: true,
   above: 6mm,
   below: 2.5mm,
-  text(10pt, it.body),
+  text(10pt, title-case(it.body)),
 )
 #show strong: set text(weight: 600)
 #show raw: set text(font: mono)
@@ -314,50 +332,42 @@
   let name = "toc-part-" + str(part-index)
   toc-line(name, [Part #numbering("I", part-index + 1) · #part.name], weight: 700)
 }
-#let toc-chapter-row(path) = {
+#let toc-chapter-rows(path) = {
   let name = "toc-chapter-" + path
-  block(
-    inset: (left: 6mm),
-    below: toc-gap,
-    toc-line(name, chapter-title(path)),
-  )
-}
-#let toc-section-row(path) = {
-  let sections = chapter-sections(path)
+  let rows = (block(above: 0mm, below: 0mm, inset: (left: 6mm), toc-line(name, chapter-title(path))),)
   let fallback = "toc-chapter-" + path
-  for s in sections {
-    let name = if s.label != none { s.label } else { fallback }
-    block(
-      inset: (left: 12mm),
-      below: toc-gap,
-      toc-line(name, s.title),
-    )
+  for s in chapter-sections(path) {
+    let row-name = if s.label != none { s.label } else { fallback }
+    rows.push(block(above: 0mm, below: 0mm, inset: (left: 12mm), toc-line(row-name, s.title)))
   }
+  rows
 }
 #let toc-chapter-entry(path) = block(
+  above: 0mm,
+  below: 0mm,
   breakable: false,
-  toc-chapter-row(path) + toc-section-row(path),
+  stack(spacing: toc-gap, ..toc-chapter-rows(path)),
 )
-#let toc-part-entry(part-index, part) = block(
-  breakable: false,
-  below: toc-gap,
-  toc-part-row(part-index, part),
-)
+// A part stays with its first chapter, and every line keeps the same gap.
+#let toc-part-entry(part-index, part) = {
+  let rows = (toc-part-row(part-index, part),)
+  if part.chapters.len() > 0 {
+    rows.push(toc-chapter-entry(part.chapters.first()))
+  }
+  block(above: 0mm, below: 0mm, breakable: false, stack(spacing: toc-gap, ..rows))
+}
 
-// Title page: the cover image fills the page width behind the title.
-#page(margin: 0cm, fill: page-fill, numbering: none, footer: none)[
-  #if cover [
-    #place(top + center, image("./cover_image.png", width: 100%, height: auto))
-  ]
-  #place(top + right, dx: -2.3cm, dy: 2.5cm)[
-    #text(font: serif, size: 54pt, fill: cover-mark, upper(title.first()))
-  ]
+// Title page: an optional cover image fills the page behind the title.
+#page(
+  margin: 0cm,
+  fill: page-fill,
+  numbering: none,
+  footer: none,
+  background: if cover { image("./cover_image.png", width: 100%, height: 100%, fit: "cover") } else { none },
+)[
   #place(bottom + left, dx: 2.3cm, dy: -2.5cm)[
     #v(0.6em)
     #text(36pt, font: serif, fill: ink, title)
-  ]
-  #place(bottom + right, dx: -2.3cm, dy: -2.5cm)[
-    #small-label(fill: muted)[#book-meta]
   ]
 ]
 
@@ -380,12 +390,14 @@
 #v(2mm)
 #line(length: 100%, stroke: 0.5pt + ink)
 #v(7mm)
+#let toc-entries = ()
 #for (part-index, part) in book-parts.enumerate() {
-  toc-part-entry(part-index, part)
-  for path in part.chapters {
-    toc-chapter-entry(path)
+  toc-entries.push(toc-part-entry(part-index, part))
+  for path in part.chapters.slice(1) {
+    toc-entries.push(toc-chapter-entry(path))
   }
 }
+#stack(spacing: toc-gap, ..toc-entries)
 
 #for (part-index, part) in book-parts.enumerate() {
   if part.name != none {

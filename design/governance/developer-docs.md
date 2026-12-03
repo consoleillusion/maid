@@ -17,7 +17,7 @@ This chapter defines the design book format and the writing styles that maid val
 
 The book is the project's design document. Every important decision is recorded in it. When a decision is unclear, ask the owner and record the answer. The book and the project must agree. The book describes what exists today and never describes history, removed behaviour or past implementations. Work that is decided but not yet done is marked as planned in the text and in the project's task list.
 
-Write plain declarative sentences in the present tense. Use sentence case for every heading and label, and one spelling convention throughout. State each rule once, in the chapter that owns it, and link to it from elsewhere.
+Write plain declarative sentences in the present tense, and use one spelling convention throughout. The PDF renders every chapter and section title in title case. State each rule once, in the chapter that owns it, and link to it from elsewhere.
 
 ## Structure
 <!--raw-typst #label("developer-docs:structure") -->
@@ -192,7 +192,7 @@ The PDF build logic shall exist in exactly one shell script.
 ### PDF contents
 <!--raw-typst #label("developer-docs:pdf-contents") -->
 
-The file `design/index.typ` shall read the title and the reading order from `design/index.md`, start a part at each new part folder, label each part `Part <roman> <name>`, include each chapter with the cmarker package, use Inter for body text, Schibsted Grotesk for headings, the contents and the breadcrumbs, Source Serif 4 for the cover title and cover mark, and JetBrains Mono for code, and start with a title page that shows the title at the bottom left.
+The file `design/index.typ` shall read the title and the reading order from `design/index.md`, start a part at each new part folder, label each part `Part <roman> <name>`, include each chapter with the cmarker package, use Inter for body text, Schibsted Grotesk for headings, the contents and the breadcrumbs, Source Serif 4 for the cover title, and JetBrains Mono for code, and start with a title page that shows the title at the bottom left.
 
 ### Part divider
 <!--raw-typst #label("developer-docs:part-divider") -->
@@ -237,12 +237,12 @@ The PDF shall colour keywords, strings, numbers and comments in code blocks. The
 ### Cover image
 <!--raw-typst #label("developer-docs:cover-image") -->
 
-When `design/cover_image.png` exists, the title page shall show that image centred at full page width behind the title; otherwise the title page shall leave the cover area blank.
+When `design/cover_image.png` exists, the title page shall use it as a full-page background behind the title; otherwise the title page shall use no background image.
 
-### Cover image overflow
-<!--raw-typst #label("developer-docs:cover-image-overflow") -->
+### Cover image fit
+<!--raw-typst #label("developer-docs:cover-image-fit") -->
 
-When the cover image is taller than the page, the title page shall clip the bottom of the image at the page edge.
+The title page shall scale the cover image to cover the whole page and shall clip any part that falls outside the page.
 
 ### Release asset
 <!--raw-typst #label("developer-docs:release-asset") -->
@@ -436,10 +436,20 @@ The PDF shall show a minor heading in a 10pt Schibsted Grotesk, with 6mm above a
 
 The PDF shall set every heading in regular weight and shall not transform headings to upper case.
 
+### Title case
+<!--raw-typst #label("developer-docs:title-case") -->
+
+The PDF shall render every chapter and section title in title case, with articles, conjunctions and short prepositions lowercase unless they are the first or last word. The PDF shall keep the brand name `maid` lowercase.
+
 ### Title page
 <!--raw-typst #label("developer-docs:title-page") -->
 
-The PDF shall start with a title page and no inside cover. The title page shall show the design title at the bottom left and `status · version · DD/MM/YYYY` as a small label at the bottom right, where version comes from `git describe --tags --always`, date comes from the source commit date, and status is `release` when the version is an exact tag and `draft` otherwise.
+The PDF shall start with a title page that shows the design title at the bottom left and no inside cover.
+
+### Title page metadata
+<!--raw-typst #label("developer-docs:title-page-metadata") -->
+
+The title page shall show no status, version, date or other metadata.
 
 ### Bundled fonts
 <!--raw-typst #label("developer-docs:bundled-fonts") -->
@@ -514,7 +524,7 @@ The PDF shall set strong text at weight 600.
 ### Palette derivation
 <!--raw-typst #label("developer-docs:palette-derivation") -->
 
-The PDF shall mix the faint, rule and cover-mark shades from the five palette colours in oklab, as `brand/visual-identity.md` specifies.
+The PDF shall mix the faint and rule shades from the five palette colours in oklab, as `brand/visual-identity.md` specifies.
 
 ### Link style
 <!--raw-typst #label("developer-docs:link-style") -->
@@ -556,33 +566,16 @@ The PDF shall show a block quote with a 1.2pt accent rule on the left and muted 
 
 The design book shall describe the current state of the project and shall not describe history, removed behaviour or past implementations.
 
-## Requirements: book metadata
-<!--raw-typst #label("developer-docs:requirements-book-metadata") -->
-
-### Book metadata source
-<!--raw-typst #label("developer-docs:book-metadata-source") -->
-
-The PDF build shall derive book metadata from the design store and git state. The PDF build shall not require user-defined book metadata fields.
-
-### Cover mark
-<!--raw-typst #label("developer-docs:cover-mark") -->
-
-The PDF shall show the first letter of the design title, in upper case, in the top right of the title page in the cover-mark shade.
-
 ## Building
 <!--raw-typst #label("developer-docs:building") -->
 
-Run `scripts/compile-pdf.sh` to build both editions. It builds with `--root . --font-path design/fonts`, derives `version`, `date` and `status` from git, and writes `<slug>-light.pdf` and `<slug>-dark.pdf` in the project root. `--dark-only` builds only the dark edition.
+Run `scripts/compile-pdf.sh` to build both editions. It builds with `--root . --font-path design/fonts` and writes `<slug>-light.pdf` and `<slug>-dark.pdf` in the project root. `--dark-only` builds only the dark edition.
 
 The two commands it runs are:
 
 ```sh
-typst compile --root . --font-path design/fonts \
-  --input version="$(git describe --tags --always)" --input date="<DD/MM/YYYY>" \
-  --input status="<release|draft>" design/index.typ "<slug>-light.pdf"
-typst compile --root . --font-path design/fonts --input mode=dark \
-  --input version="$(git describe --tags --always)" --input date="<DD/MM/YYYY>" \
-  --input status="<release|draft>" design/index.typ "<slug>-dark.pdf"
+typst compile --root . --font-path design/fonts design/index.typ "<slug>-light.pdf"
+typst compile --root . --font-path design/fonts --input mode=dark design/index.typ "<slug>-dark.pdf"
 ```
 
 Markdown is rendered with the cmarker package (`@preview/cmarker`), with `h1-level: 2` so a chapter's `#` becomes a level-2 heading, and automatic heading labels turned off so the explicit labels above are the only ones.

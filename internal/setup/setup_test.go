@@ -117,11 +117,8 @@ func TestRepositoryScriptUsesTemplate(t *testing.T) {
 	for _, want := range []string{
 		`--root .`,
 		`--font-path design/fonts`,
-		`--input "version=${version:-unknown}"`,
-		`--input "date=${date}"`,
-		`--input "status=${status}"`,
-		`git describe --tags --always`,
-		`git describe --tags --exact-match`,
+		`--input mode=dark`,
+		`--input cover=yes`,
 	} {
 		if !strings.Contains(template, want) {
 			t.Errorf("template does not contain %q:\n%s", want, template)

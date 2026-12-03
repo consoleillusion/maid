@@ -306,7 +306,7 @@ Each contents entry shall link to an explicit `(page, x, y)` position and shall 
 The part numeral's capital I shall have a horizontal head and foot, and its top shall be level with the top of the part title.
 
 ### Small labels
-The PDF shall set labels at 6.8pt, weight 500 and 0.14em tracking.
+The PDF shall set labels at 6.8pt, weight 500 and 0.14em tracking, except table head rows.
 
 ### Strong text
 The PDF shall set strong text at weight 600.

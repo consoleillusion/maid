@@ -34,4 +34,4 @@ Code blocks use theme colours that are readable on both page backgrounds. The li
 
 ## Page layout
 
-The PDF title page places the title at the bottom-left margin. When `design/cover_image.png` exists, the image fills the page width behind the title. The developer documentation chapter specifies the layout.
+The PDF title page places the title at the bottom-left margin. The inside cover follows the title page. When `design/cover_image.png` exists, the image fills the page width behind the title. The developer documentation chapter specifies the layout.

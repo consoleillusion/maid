@@ -344,4 +344,4 @@ The design book shall describe the current state of the project and shall not de
 The PDF build shall derive book metadata from the design store and git state. The PDF build shall not require user-defined book metadata fields.
 
 ### Cover mark
-The PDF shall show the `mark` from `design/index.md` in the top right of the title page, in the cover-mark shade.
+The PDF shall show the first letter of the design title, in upper case, in the top right of the title page in the cover-mark shade.

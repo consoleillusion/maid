@@ -431,9 +431,8 @@
     )[
       #v(1fr)
       #metadata(part.name)#label("toc-part-" + str(part-index))
-      #text(font: grotesk, size: 26pt, fill: muted)[
-        Part #numbering("I", part-index + 1) #lower(part.name)
-      ]
+      #text(font: grotesk, size: 10pt, fill: muted)[Part #numbering("I", part-index + 1)]
+      #text(font: grotesk, size: 26pt, fill: ink)[ #lower(part.name)]
       #v(1fr)
     ]
   }

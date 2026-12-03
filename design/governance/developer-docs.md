@@ -153,7 +153,7 @@ The PDF build logic shall exist in exactly one shell script.
 ### PDF contents
 <!--raw-typst #label("developer-docs:pdf-contents") -->
 
-The file `design/index.typ` shall read the title and the reading order from `design/index.md`, start a part at each new part folder, label each part `Part <roman> <name>`, include each chapter with the cmarker package, use Inter for body text, Source Serif 4 for headings and display text, and Schibsted Grotesk for part labels and part numbers, and start with a title page that shows the title at the bottom left.
+The file `design/index.typ` shall read the title and the reading order from `design/index.md`, start a part at each new part folder, label each part `Part <roman> <name>`, include each chapter with the cmarker package, use Inter for body text, Schibsted Grotesk for headings, the contents and the breadcrumbs, Source Serif 4 for the cover title and cover mark, and JetBrains Mono for code, and start with a title page that shows the title at the bottom left.
 
 ### Part divider
 <!--raw-typst #label("developer-docs:part-divider") -->
@@ -168,7 +168,7 @@ When a user selects a part entry in the contents, the PDF shall open that part d
 ### Contents colours
 <!--raw-typst #label("developer-docs:contents-colours") -->
 
-When the contents shows a title, the PDF shall use the text colour and not a link colour.
+The contents shall use the text colour for every entry, page number and rule, and shall not use the accent, muted or faint colours.
 
 ### Part title transparency
 <!--raw-typst #label("developer-docs:part-title-transparency") -->
@@ -228,7 +228,7 @@ The file `.gitattributes` shall mark `*.pdf` as a generated artefact.
 ### Page breadcrumb
 <!--raw-typst #label("developer-docs:page-breadcrumb") -->
 
-Each page of the PDF shall show a lowercase footer breadcrumb in the form `<design title> · <part name> · <chapter title>`. When the current chapter has no part, the breadcrumb shall omit the part name and its separator.
+Each page of the PDF shall show a lowercase footer breadcrumb in Schibsted Grotesk in the form `<design title> · <part name> · <chapter title>`. When the current chapter has no part, the breadcrumb shall omit the part name and its separator.
 
 ### Breadcrumb sources
 <!--raw-typst #label("developer-docs:breadcrumb-sources") -->
@@ -238,7 +238,7 @@ The breadcrumb shall take the design title from `design/index.md`, the part name
 ### Contents breadcrumb
 <!--raw-typst #label("developer-docs:contents-breadcrumb") -->
 
-The contents page shall show a lowercase footer breadcrumb in the form `<design title> · contents`. The contents breadcrumb shall not include a part name.
+The contents page shall show a lowercase footer breadcrumb in Schibsted Grotesk in the form `<design title> · contents`. The contents breadcrumb shall not include a part name.
 
 ### Chapter page breaks
 <!--raw-typst #label("developer-docs:chapter-page-breaks") -->
@@ -263,17 +263,17 @@ The PDF shall use paragraph leading as the spacing between items of a tight list
 ### Chapter heading
 <!--raw-typst #label("developer-docs:chapter-heading") -->
 
-The PDF shall show each chapter title in a 23pt serif, with a full-width hairline rule 8mm below.
+The PDF shall show each chapter title in a 23pt Schibsted Grotesk, with a full-width hairline rule 8mm below.
 
 ### Section heading
 <!--raw-typst #label("developer-docs:section-heading") -->
 
-The PDF shall show a section heading in a 14.5pt serif, with 9mm above and 4mm below, and keep it with the following text.
+The PDF shall show a section heading in a 14.5pt Schibsted Grotesk, with 9mm above and 4mm below, and keep it with the following text.
 
 ### Subsection heading
 <!--raw-typst #label("developer-docs:subsection-heading") -->
 
-The PDF shall show a subsection heading in an 11.5pt serif, with 7mm above and 3mm below, and keep it with the following text.
+The PDF shall show a subsection heading in an 11.5pt Schibsted Grotesk, with 7mm above and 3mm below, and keep it with the following text.
 
 ### Block spacing
 <!--raw-typst #label("developer-docs:block-spacing") -->
@@ -380,7 +380,7 @@ An EARS requirement is the first paragraph after a requirement heading. The `<sy
 ### Minor heading
 <!--raw-typst #label("developer-docs:minor-heading") -->
 
-The PDF shall show a minor heading in a 10pt serif, with 6mm above and 2.5mm below, and keep it with the following text.
+The PDF shall show a minor heading in a 10pt Schibsted Grotesk, with 6mm above and 2.5mm below, and keep it with the following text.
 
 ### Heading weight
 <!--raw-typst #label("developer-docs:heading-weight") -->
@@ -415,27 +415,22 @@ If a link names a label that does not exist, then the PDF build shall fail.
 ### Contents title
 <!--raw-typst #label("developer-docs:contents-title") -->
 
-The PDF shall title the contents `Contents` in a 23pt serif with a hairline rule beneath, and the first contents entry shall start on the same page as the title.
+The PDF shall title the contents `Contents` in a 23pt Schibsted Grotesk with a hairline rule in the text colour beneath, and the first contents entry shall start on the same page as the title.
 
-### Contents part numeral
-<!--raw-typst #label("developer-docs:contents-part-numeral") -->
+### Contents part line
+<!--raw-typst #label("developer-docs:contents-part-line") -->
 
-The contents shall show each part numeral in a 26pt Schibsted Grotesk in the accent colour at 40% opacity, in an 18mm column.
-
-### Contents part title
-<!--raw-typst #label("developer-docs:contents-part-title") -->
-
-The contents shall show each part title in a 14pt Schibsted Grotesk in the text colour, with its page number on the title's baseline.
+The contents shall show each part on one line as `Part <roman> · <part name>` at 9.6pt in Schibsted Grotesk at weight 700 in the text colour, with its page number on the right.
 
 ### Contents chapter line
 <!--raw-typst #label("developer-docs:contents-chapter-line") -->
 
-The contents shall show each chapter title at 9.6pt in the text colour, indented to the title column, with its page number on the right in the faint colour.
+The contents shall show each chapter title at 9.6pt in Schibsted Grotesk in the text colour, indented one step below the part line, with its page number on the right.
 
 ### Contents section line
 <!--raw-typst #label("developer-docs:contents-section-line") -->
 
-The contents shall show each chapter's sections as one run-on line 1.6mm below the chapter title, at 7.6pt in the muted colour, separated by small dots.
+The contents shall show each section on its own line at 9.6pt in Schibsted Grotesk in the text colour, indented one step below its chapter, with no page number.
 
 ### No dot leaders
 <!--raw-typst #label("developer-docs:no-dot-leaders") -->
@@ -445,7 +440,7 @@ The contents shall not use dot leaders.
 ### Contents pagination
 <!--raw-typst #label("developer-docs:contents-pagination") -->
 
-The contents shall keep a part line on the same page as its first chapter, keep a chapter line with its section line, and leave 5mm before the next chapter.
+The contents shall keep a part line on the same page as its first chapter, keep a chapter line with its sections, and leave 2.5mm before the next chapter.
 
 ### Contents link targets
 <!--raw-typst #label("developer-docs:contents-link-targets") -->

@@ -142,7 +142,17 @@ func TestIndexTypModes(t *testing.T) {
 		`Contents`,
 		`set page(footer: breadcrumb(`,
 		`chapter-title(path)`,
-		`text(size: 6.8pt, weight: 500, tracking: 0.14em`,
+		`text(font: font, size: 6.8pt, weight: 500, tracking: 0.14em`,
+		`#show heading: set text(font: grotesk, weight: 400)`,
+		`small-label(font: grotesk)`,
+		`text(23pt, font: grotesk, fill: ink)[Contents]`,
+		`line(length: 100%, stroke: 0.5pt + ink)`,
+		`weight: 700`,
+		`Part #numbering("I", part-index + 1) · #part.name`,
+		`size: 9.6pt`,
+		`inset: (left: 6mm)`,
+		`below: 2.5mm`,
+		`below: 0.8mm`,
 		`part-title-ink`,
 		`ink.transparentize(25%)`,
 		`text(36pt, fill: part-title-ink`,
@@ -172,13 +182,9 @@ func TestIndexTypModes(t *testing.T) {
 		`text(fill: muted, it)`,
 		`#let toc-link(name, body, fill: ink)`,
 		`link((page: pos.page, x: pos.x, y: pos.y), body)`,
-		`columns: (18mm, 1fr)`,
-		`accent.transparentize(60%)`,
 		`numbering("I", part-index + 1)`,
 		`breakable: false`,
 		`sticky: true`,
-		`below: 5mm`,
-		`above: 1.6mm`,
 		`raw-typst: true`,
 		`prefix-label-uses: false`,
 		`heading-labels: none`,
@@ -201,6 +207,11 @@ func TestIndexTypModes(t *testing.T) {
 	}
 	if strings.Contains(typ, "Inside cover") || strings.Contains(typ, "vision-summary") {
 		t.Error("the book must not render an inside cover")
+	}
+	for _, bad := range []string{"columns: (18mm, 1fr)", "accent.transparentize(60%)", "run.join([ · ])", "size: 7.6pt"} {
+		if strings.Contains(typ, bad) {
+			t.Errorf("the contents still contains %q", bad)
+		}
 	}
 }
 

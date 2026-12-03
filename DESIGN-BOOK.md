@@ -67,17 +67,17 @@ scripts/
 
 ## Contents
 
-- Titled "Contents" in the serif at 23pt, with a hairline rule beneath.
-- Lists parts and chapters, with each chapter's sections run on beneath it as one muted line,
-  separated by small dots. No dot leaders.
-- **Part line:** the roman numeral large (26pt) in Schibsted Grotesk, in the accent at 40%
-  opacity, in an 18mm column. The title is in Schibsted Grotesk at 14pt; its page number is on
-  the right, on the title's baseline. A part line always stays on the same page as its first
-  chapter.
-- **Chapter line:** the title at 9.6pt in the text color, indented to the title column, its
-  page number on the right in the faint color. Its sections follow 1.6mm below, at 7.6pt in
-  the muted color. A chapter never splits from its sections across pages, and there is 5mm
-  before the next chapter, so each chapter reads as one group.
+- Titled "Contents" in Schibsted Grotesk at 23pt, with a hairline rule in the text color
+  beneath.
+- Lists the parts, chapters and sections as an indented tree. Every entry uses Schibsted
+  Grotesk at 9.6pt in the text color; nothing on the contents list uses an accent, muted or
+  faint color.
+- **Part line:** `Part <roman> · <part name>` at weight 700, at the left margin, with its page
+  number on the right. A part line always stays on the same page as its first chapter.
+- **Chapter line:** indented one step below the part line, with its page number on the right.
+- **Section line:** one line per section, indented one step below its chapter, with no page
+  number. A chapter never splits from its sections across pages, and there is 2.5mm before
+  the next chapter, so each chapter reads as one group.
 - Every entry links to its page. Link to an explicit page position (page, x, y), not a named
   destination, so every PDF viewer follows the link.
 
@@ -86,10 +86,10 @@ scripts/
 | Level | What | Style |
 | --- | --- | --- |
 | 1 | Part | Its own page, with no footer. The part number (`Part I`) in 9pt muted Schibsted Grotesk on the same line as the lowercase part name in 26pt Schibsted Grotesk, centered vertically. A page break before and after. |
-| 2 | Chapter | Starts a new page. The serif at 23pt, a full-width hairline rule in the rule color 8mm below, and 4mm of space below the rule. |
-| 3 | Section | The serif at 14.5pt, 9mm above and 4mm below, kept with what follows. |
-| 4 | Subsection | The serif at 11.5pt, 7mm above and 3mm below, kept with what follows. |
-| 5 | Minor | The serif at 10pt, 6mm above and 2.5mm below, kept with what follows. |
+| 2 | Chapter | Starts a new page. Schibsted Grotesk at 23pt, a full-width hairline rule in the rule color 8mm below, and 4mm of space below the rule. |
+| 3 | Section | Schibsted Grotesk at 14.5pt, 9mm above and 4mm below, kept with what follows. |
+| 4 | Subsection | Schibsted Grotesk at 11.5pt, 7mm above and 3mm below, kept with what follows. |
+| 5 | Minor | Schibsted Grotesk at 10pt, 6mm above and 2.5mm below, kept with what follows. |
 
 Headings are regular weight, never bold, and never in block capitals.
 
@@ -97,17 +97,18 @@ Headings are regular weight, never bold, and never in block capitals.
 
 Every contents and chapter page has a footer. A part divider has no footer. On the left: the
 running title, the current part and the current chapter, lowercase, joined by " · " (for
-example `<book title> · <part> · <chapter>`), as a small tracked label in the text color. On
-the right: the page number in the muted color. The part and chapter are the ones in effect on
-that page, found from the last headings before it.
+example `<book title> · <part> · <chapter>`), as a small tracked label in Schibsted Grotesk in
+the text color. On the right: the page number in the muted color. The part and chapter are the
+ones in effect on that page, found from the last headings before it.
 
 ## Page and type
 
 - A4, margins 2.3cm left and right, 2.5cm top and bottom.
 - Body text: Inter at 9.4pt, leading 0.78em, paragraph spacing 1.05em, ragged right, no
   hyphenation.
-- Headings and display text: Source Serif 4, bundled in `design/fonts`.
+- Headings, the contents and the breadcrumbs: Schibsted Grotesk, bundled in `design/fonts`.
 - Part labels and part numbers: Schibsted Grotesk, bundled in `design/fonts`.
+- Cover title and cover mark: Source Serif 4, bundled in `design/fonts`.
 - Code: JetBrains Mono, bundled in `design/fonts`.
 - Labels (eyebrows, table heads, footer): 6.8pt, weight 500, tracking 0.14em. Nothing in the
   book is ever transformed to upper case.

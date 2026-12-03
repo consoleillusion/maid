@@ -145,7 +145,7 @@
 }
 
 // A small tracked label, used for eyebrows, breadcrumbs and table heads.
-#let small-label(fill: muted, body) = text(size: 6.8pt, weight: 500, tracking: 0.14em, fill: fill, body)
+#let small-label(fill: muted, font: sans, body) = text(font: font, size: 6.8pt, weight: 500, tracking: 0.14em, fill: fill, body)
 
 #let source-date = if date == "" { "" } else { date }
 #let book-meta = (status, version, source-date).filter(s => s != "").join(" · ")
@@ -154,7 +154,7 @@
 #set text(font: sans, size: 9.4pt, lang: "en", fill: ink, hyphenate: false)
 #set par(justify: false, leading: 0.78em, spacing: 1.05em)
 #set heading(numbering: none)
-#show heading: set text(font: serif, weight: 400)
+#show heading: set text(font: grotesk, weight: 400)
 #let chapter-style = state("chapter-style", "")
 #show heading.where(level: 1): it => text(36pt, fill: part-title-ink, it.body)
 #show heading.where(level: 2): it => context {
@@ -276,7 +276,7 @@
 // The footer names the design, the current part (when there is one) and the
 // current chapter, in lowercase.
 #let breadcrumb(part, chapter) = context [
-  #small-label[
+  #small-label(font: grotesk)[
     #lower(title)
     #if part != "" [#h(0.4em) · #h(0.4em) #lower(part)]
     #h(0.4em) · #h(0.4em) #lower(chapter)
@@ -299,47 +299,44 @@
 #let toc-part-row(part-index, part) = {
   let name = "toc-part-" + str(part-index)
   grid(
-    columns: (18mm, 1fr),
-    align: (left + top, left + top),
-    text(font: grotesk, size: 26pt, fill: accent.transparentize(60%), numbering("I", part-index + 1)),
-    grid(
-      columns: (1fr, auto),
-      align: (left + bottom, right + bottom),
-      toc-link(name, text(font: grotesk, size: 14pt, fill: ink, part.name), fill: ink),
-      toc-link(name, text(size: 9.6pt, fill: faint, toc-page(name)), fill: faint),
-    ),
+    columns: (1fr, auto),
+    align: (left + bottom, right + bottom),
+    toc-link(name, text(font: grotesk, size: 9.6pt, weight: 700, fill: ink, [Part #numbering("I", part-index + 1) · #part.name]), fill: ink),
+    toc-link(name, text(font: grotesk, size: 9.6pt, fill: ink, toc-page(name)), fill: ink),
   )
 }
 #let toc-chapter-row(path) = {
   let name = "toc-chapter-" + path
   grid(
-    columns: (18mm, 1fr, auto),
-    align: (left + top, left + top, right + top),
-    [],
-    toc-link(name, text(size: 9.6pt, fill: ink, chapter-title(path)), fill: ink),
-    toc-link(name, text(size: 9.6pt, fill: faint, toc-page(name)), fill: faint),
+    columns: (1fr, auto),
+    align: (left + top, right + top),
+    toc-link(name, text(font: grotesk, size: 9.6pt, fill: ink, chapter-title(path)), fill: ink),
+    toc-link(name, text(font: grotesk, size: 9.6pt, fill: ink, toc-page(name)), fill: ink),
   )
 }
 #let toc-section-row(path) = {
   let sections = chapter-sections(path)
-  if sections.len() > 0 {
-    let fallback = "toc-chapter-" + path
-    let run = sections.map(s => {
-      let name = if s.label != none { s.label } else { fallback }
-      toc-link(name, text(size: 7.6pt, fill: muted, s.title), fill: muted)
-    })
-    block(inset: (left: 18mm), above: 1.6mm, text(size: 7.6pt, fill: muted, run.join([ · ])))
-  } else { [] }
+  let fallback = "toc-chapter-" + path
+  for s in sections {
+    let name = if s.label != none { s.label } else { fallback }
+    block(
+      inset: (left: 6mm),
+      below: 0.8mm,
+      toc-link(name, text(font: grotesk, size: 9.6pt, fill: ink, s.title), fill: ink),
+    )
+  }
 }
 #let toc-chapter-entry(path) = block(
   breakable: false,
-  below: 5mm,
+  below: 2.5mm,
+  inset: (left: 6mm),
   toc-chapter-row(path) + toc-section-row(path),
 )
 #let toc-part-entry(part-index, part) = block(
   breakable: false,
+  above: if part-index == 0 { 0mm } else { 5mm },
   below: 3mm,
-  toc-part-row(part-index, part) + v(2mm) + toc-chapter-entry(part.chapters.first()),
+  toc-part-row(part-index, part) + v(1.5mm) + toc-chapter-entry(part.chapters.first()),
 )
 
 // Title page: the cover image fills the page width behind the title.
@@ -366,7 +363,7 @@
   numbering: "1",
   footer: context [
     #set align(left)
-    #small-label[
+    #small-label(font: grotesk)[
       #lower(title) #h(0.4em) · #h(0.4em) #lower("Contents")
       #h(1fr) #counter(page).display()
     ]
@@ -374,9 +371,9 @@
 )
 
 // Contents: parts, chapters and each chapter's sections.
-#text(23pt, font: serif, fill: ink)[Contents]
+#text(23pt, font: grotesk, fill: ink)[Contents]
 #v(2mm)
-#line(length: 100%, stroke: 0.5pt + rule-colour)
+#line(length: 100%, stroke: 0.5pt + ink)
 #v(7mm)
 #for (part-index, part) in book-parts.enumerate() {
   toc-part-entry(part-index, part)

@@ -122,8 +122,8 @@ When the contents shows a title, the PDF shall use the text colour and not a lin
 ### Part title transparency
 When the PDF is in light mode, the part title text shall have 25% transparency. When the PDF is in dark mode, the part title text shall be opaque.
 
-### Part number on the title page
-The part title page shall not show a part number. The contents shall still name the part with its roman numeral.
+### Part divider label
+The part divider shall show the part number only in its small label, and the contents shall still name the part with its roman numeral.
 
 ### Part background
 When `design/part_image.png` exists, each part title page shall use it as a full-page background at 5% opacity in dark mode and 10% opacity in light mode. When the file does not exist, the part title page shall use the page colour alone.

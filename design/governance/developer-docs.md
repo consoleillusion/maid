@@ -264,7 +264,7 @@ The PDF shall show a minor heading in a 10pt serif, with 6mm above and 2.5mm bel
 The PDF shall set every heading in regular weight and shall not transform headings to upper case.
 
 ### Inside cover
-The PDF shall place an inside cover after the title page and before the contents, with an eyebrow, a subtitle, a two-line summary and `status · version · day/month/year`.
+The PDF shall place an inside cover after the title page and before the contents, showing the `eyebrow`, `subtitle`, two-line `summary` and `status · version · date` from `design/index.md`.
 
 ### Bundled fonts
 The design store shall contain every font that the PDF uses under `design/fonts/`, with a licence file for each, and the PDF build shall load them from there.

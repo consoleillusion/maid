@@ -12,10 +12,17 @@ links: [content-style]
 
 This chapter defines the design book format and the writing styles that maid validates.
 
+## Book
+<!--raw-typst #label("developer-docs:book") -->
+
+The book is the project's design document. Every important decision is recorded in it. When a decision is unclear, ask the owner and record the answer. The book and the project must agree. The book describes what exists today and never describes history, removed behaviour or past implementations. Work that is decided but not yet done is marked as planned in the text and in the project's task list.
+
+Write plain declarative sentences in the present tense. Use sentence case for every heading and label, and one spelling convention throughout. State each rule once, in the chapter that owns it, and link to it from elsewhere.
+
 ## Structure
 <!--raw-typst #label("developer-docs:structure") -->
 
-`design/` contains parts. A part is a folder. A part contains chapters. A chapter is one Markdown file. A chapter contains sections. A section is a level-2 or level-3 heading and its content.
+`design/` contains parts. A part is a folder. A part contains chapters. A chapter is one Markdown file. A chapter's `##` headings are its sections, and its `###` and `####` headings go deeper. Use the deeper headings sparingly.
 
 ```text
 design/
@@ -44,7 +51,9 @@ design/
     <chapter-name>.md
 ```
 
-Part and chapter names are lowercase words joined by hyphens. They do not contain position numbers. The order of the parts and chapters is the order in `index.md`.
+Part and chapter names are lowercase words joined by hyphens. They do not contain position numbers. The order of the parts and chapters is the order in `index.md`. Only parts are numbered, in roman numerals. No other heading is numbered.
+
+Chapters are Markdown and hold content only: no styling and no layout. A glossary chapter defines every term the book uses. Fonts are bundled so the book never depends on what is installed.
 
 `index.md` holds only information that no other file holds: the design title and the reading order. It has no frontmatter. Styles, summaries and links stay in the frontmatter of each chapter. Chapter names come from file names and titles from level-1 headings. The part comes from the folder name.
 
@@ -74,6 +83,11 @@ The name of a chapter shall come from its file name, and its title shall come fr
 <!--raw-typst #label("developer-docs:part-identity") -->
 
 The part of a chapter shall come from the name of its folder.
+
+### Part numbering
+<!--raw-typst #label("developer-docs:part-numbering") -->
+
+The PDF shall number parts in roman numerals and shall not number any other heading.
 
 ### Summary length
 <!--raw-typst #label("developer-docs:summary-length") -->
@@ -140,6 +154,31 @@ When an agent creates a chapter, maid shall add the path of the chapter to `desi
 
 The PDF build script shall create one light-mode PDF and one dark-mode PDF from the design with Typst.
 
+### Page order
+<!--raw-typst #label("developer-docs:page-order") -->
+
+The PDF shall show the title page first, then the contents, then each part divider and its chapters in reading order.
+
+### Build outputs
+<!--raw-typst #label("developer-docs:build-outputs") -->
+
+The PDF build script shall write the light PDF as `<slug>-light.pdf` and the dark PDF as `<slug>-dark.pdf` in the project root.
+
+### Dark-only build
+<!--raw-typst #label("developer-docs:dark-only-build") -->
+
+When the PDF build script receives `--dark-only`, it shall write only `<slug>-dark.pdf`.
+
+### Both editions
+<!--raw-typst #label("developer-docs:both-editions") -->
+
+The PDF build script shall build both the light and dark editions unless it receives `--dark-only`.
+
+### Markdown rendering
+<!--raw-typst #label("developer-docs:markdown-rendering") -->
+
+The PDF build shall render each chapter with the cmarker package at `h1-level: 2`, with automatic heading labels disabled.
+
 ### Single build script
 <!--raw-typst #label("developer-docs:single-build-script") -->
 
@@ -158,7 +197,7 @@ The file `design/index.typ` shall read the title and the reading order from `des
 ### Part divider
 <!--raw-typst #label("developer-docs:part-divider") -->
 
-The part divider shall center `Part <roman>` in 9pt muted Schibsted Grotesk on the same line as the lowercase part name in 26pt Schibsted Grotesk, with no separator and no accent rule.
+The part divider shall center the lowercase part name in 26pt Schibsted Grotesk in the text colour, both horizontally and vertically, and shall show nothing else.
 
 ### Part contents links
 <!--raw-typst #label("developer-docs:part-contents-links") -->
@@ -178,7 +217,7 @@ When the PDF is in light mode, the part name shall use the text colour with no t
 ### Part divider label
 <!--raw-typst #label("developer-docs:part-divider-label") -->
 
-The part divider shall show the part number only in its small label, and the contents shall still name the part with its roman numeral.
+The part divider shall not show a part number or label, and the contents shall still name the part with its roman numeral.
 
 ### Part background
 <!--raw-typst #label("developer-docs:part-background") -->
@@ -228,7 +267,12 @@ The file `.gitattributes` shall mark `*.pdf` as a generated artefact.
 ### Page breadcrumb
 <!--raw-typst #label("developer-docs:page-breadcrumb") -->
 
-Each page of the PDF shall show a lowercase footer breadcrumb in Schibsted Grotesk in the form `<design title> · <part name> · <chapter title>`. When the current chapter has no part, the breadcrumb shall omit the part name and its separator.
+Each contents and chapter page shall show a lowercase footer breadcrumb in Schibsted Grotesk in the form `<design title> · <part name> · <chapter title>`. When the current chapter has no part, the breadcrumb shall omit the part name and its separator.
+
+### Footer page number
+<!--raw-typst #label("developer-docs:footer-page-number") -->
+
+The PDF shall show the page number at the right of the footer in the muted colour.
 
 ### Breadcrumb sources
 <!--raw-typst #label("developer-docs:breadcrumb-sources") -->
@@ -249,6 +293,11 @@ The PDF shall start each chapter on a new page.
 <!--raw-typst #label("developer-docs:chapter-title-style") -->
 
 The PDF shall show the chapter style in brackets in small type at the end of each chapter title.
+
+### Page size
+<!--raw-typst #label("developer-docs:page-size") -->
+
+The PDF shall use A4 paper with 2.3cm left and right margins and 2.5cm top and bottom margins.
 
 ### Body text
 <!--raw-typst #label("developer-docs:body-text") -->
@@ -397,6 +446,11 @@ The PDF shall start with a title page and no inside cover. The title page shall 
 
 The design store shall contain the fonts Inter, Schibsted Grotesk, JetBrains Mono and Source Serif 4 under `design/fonts/`, with a licence file for each, and the PDF build shall load them from there.
 
+### Heading levels
+<!--raw-typst #label("developer-docs:heading-levels") -->
+
+The PDF shall render a chapter's `#` heading at level 2, its `##` headings at level 3, its `###` headings at level 4 and its `####` headings at level 5.
+
 ### Chapter and section labels
 <!--raw-typst #label("developer-docs:chapter-and-section-labels") -->
 
@@ -420,27 +474,27 @@ The PDF shall title the contents `Contents` in a 23pt Schibsted Grotesk with a h
 ### Contents part line
 <!--raw-typst #label("developer-docs:contents-part-line") -->
 
-The contents shall show each part on one line as `Part <roman> · <part name>` at 9.6pt in Schibsted Grotesk at weight 700 in the text colour, with its page number on the right.
+The contents shall show each part on one line as `Part <roman> · <part name>` at 9.6pt in Schibsted Grotesk at weight 700 in the text colour, with a dot leader and its page number on the right.
 
 ### Contents chapter line
 <!--raw-typst #label("developer-docs:contents-chapter-line") -->
 
-The contents shall show each chapter title at 9.6pt in Schibsted Grotesk in the text colour, indented one step below the part line, with its page number on the right.
+The contents shall show each chapter title at 9.6pt in Schibsted Grotesk in the text colour, indented one step below the part line, with a dot leader and its page number on the right.
 
 ### Contents section line
 <!--raw-typst #label("developer-docs:contents-section-line") -->
 
-The contents shall show each section on its own line at 9.6pt in Schibsted Grotesk in the text colour, indented one step below its chapter, with no page number.
+The contents shall show each section on its own line at 9.6pt in Schibsted Grotesk in the text colour, indented one step below its chapter, with a dot leader and its page number on the right.
 
-### No dot leaders
-<!--raw-typst #label("developer-docs:no-dot-leaders") -->
+### Contents leaders
+<!--raw-typst #label("developer-docs:contents-leaders") -->
 
-The contents shall not use dot leaders.
+The contents shall draw a dot leader between the title and the page number on every part, chapter and section line.
 
 ### Contents pagination
 <!--raw-typst #label("developer-docs:contents-pagination") -->
 
-The contents shall keep a part line on the same page as its first chapter, keep a chapter line with its sections, and leave 2.5mm before the next chapter.
+The contents shall keep a part line on the same page as its first chapter, keep a chapter line with its sections, and use the same vertical gap between every part, chapter and section line.
 
 ### Contents link targets
 <!--raw-typst #label("developer-docs:contents-link-targets") -->
@@ -450,7 +504,7 @@ Each contents entry shall link to an explicit `(page, x, y)` position and shall 
 ### Small labels
 <!--raw-typst #label("developer-docs:small-labels") -->
 
-The PDF shall set labels at 6.8pt, weight 500 and 0.14em tracking, except table head rows.
+The PDF shall set labels at 6.8pt, weight 500 and 0.14em tracking, except table head rows, and shall not transform labels to upper case.
 
 ### Strong text
 <!--raw-typst #label("developer-docs:strong-text") -->
@@ -514,3 +568,21 @@ The PDF build shall derive book metadata from the design store and git state. Th
 <!--raw-typst #label("developer-docs:cover-mark") -->
 
 The PDF shall show the first letter of the design title, in upper case, in the top right of the title page in the cover-mark shade.
+
+## Building
+<!--raw-typst #label("developer-docs:building") -->
+
+Run `scripts/compile-pdf.sh` to build both editions. It builds with `--root . --font-path design/fonts`, derives `version`, `date` and `status` from git, and writes `<slug>-light.pdf` and `<slug>-dark.pdf` in the project root. `--dark-only` builds only the dark edition.
+
+The two commands it runs are:
+
+```sh
+typst compile --root . --font-path design/fonts \
+  --input version="$(git describe --tags --always)" --input date="<DD/MM/YYYY>" \
+  --input status="<release|draft>" design/index.typ "<slug>-light.pdf"
+typst compile --root . --font-path design/fonts --input mode=dark \
+  --input version="$(git describe --tags --always)" --input date="<DD/MM/YYYY>" \
+  --input status="<release|draft>" design/index.typ "<slug>-dark.pdf"
+```
+
+Markdown is rendered with the cmarker package (`@preview/cmarker`), with `h1-level: 2` so a chapter's `#` becomes a level-2 heading, and automatic heading labels turned off so the explicit labels above are the only ones.

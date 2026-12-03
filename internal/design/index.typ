@@ -296,22 +296,30 @@
   let found = toc-find(name)
   if found.len() == 0 { "" } else { str(found.first().location().position().page) }
 }
+// Every contents line uses the same vertical gap.
+#let toc-gap = 2mm
+#let toc-line(name, title, weight: 400) = toc-link(
+  name,
+  grid(
+    columns: (auto, 1fr, auto),
+    column-gutter: 0.35em,
+    align: (left + bottom, left + bottom, right + bottom),
+    text(font: grotesk, size: 9.6pt, weight: weight, fill: ink, title),
+    box(width: 100%, repeat(text(fill: ink)[.])),
+    text(font: grotesk, size: 9.6pt, fill: ink, toc-page(name)),
+  ),
+  fill: ink,
+)
 #let toc-part-row(part-index, part) = {
   let name = "toc-part-" + str(part-index)
-  grid(
-    columns: (1fr, auto),
-    align: (left + bottom, right + bottom),
-    toc-link(name, text(font: grotesk, size: 9.6pt, weight: 700, fill: ink, [Part #numbering("I", part-index + 1) · #part.name]), fill: ink),
-    toc-link(name, text(font: grotesk, size: 9.6pt, fill: ink, toc-page(name)), fill: ink),
-  )
+  toc-line(name, [Part #numbering("I", part-index + 1) · #part.name], weight: 700)
 }
 #let toc-chapter-row(path) = {
   let name = "toc-chapter-" + path
-  grid(
-    columns: (1fr, auto),
-    align: (left + top, right + top),
-    toc-link(name, text(font: grotesk, size: 9.6pt, fill: ink, chapter-title(path)), fill: ink),
-    toc-link(name, text(font: grotesk, size: 9.6pt, fill: ink, toc-page(name)), fill: ink),
+  block(
+    inset: (left: 6mm),
+    below: toc-gap,
+    toc-line(name, chapter-title(path)),
   )
 }
 #let toc-section-row(path) = {
@@ -320,23 +328,20 @@
   for s in sections {
     let name = if s.label != none { s.label } else { fallback }
     block(
-      inset: (left: 6mm),
-      below: 0.8mm,
-      toc-link(name, text(font: grotesk, size: 9.6pt, fill: ink, s.title), fill: ink),
+      inset: (left: 12mm),
+      below: toc-gap,
+      toc-line(name, s.title),
     )
   }
 }
 #let toc-chapter-entry(path) = block(
   breakable: false,
-  below: 2.5mm,
-  inset: (left: 6mm),
   toc-chapter-row(path) + toc-section-row(path),
 )
 #let toc-part-entry(part-index, part) = block(
   breakable: false,
-  above: if part-index == 0 { 0mm } else { 5mm },
-  below: 3mm,
-  toc-part-row(part-index, part) + v(1.5mm) + toc-chapter-entry(part.chapters.first()),
+  below: toc-gap,
+  toc-part-row(part-index, part),
 )
 
 // Title page: the cover image fills the page width behind the title.
@@ -377,7 +382,7 @@
 #v(7mm)
 #for (part-index, part) in book-parts.enumerate() {
   toc-part-entry(part-index, part)
-  for path in part.chapters.slice(1) {
+  for path in part.chapters {
     toc-chapter-entry(path)
   }
 }
@@ -396,8 +401,7 @@
     )[
       #v(1fr)
       #metadata(part.name)#label("toc-part-" + str(part-index))
-      #text(font: grotesk, size: 9pt, fill: muted)[Part #numbering("I", part-index + 1)]
-      #text(font: grotesk, size: 26pt, fill: ink)[ #lower(part.name)]
+      #align(center)[#text(font: grotesk, size: 26pt, fill: ink)[#lower(part.name)]]
       #v(1fr)
     ]
   }

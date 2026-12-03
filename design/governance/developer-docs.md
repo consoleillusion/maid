@@ -253,3 +253,85 @@ An EARS requirement is the first paragraph after a requirement heading. The `<sy
 | Optional feature | Where `<feature>`, the `<system>` shall `<response>`. |
 | Complex | A combination of the keywords above, in the order Where, While, When or If. |
 
+## Requirements: design book rendering
+
+### Minor heading
+The PDF shall show a minor heading in a 10pt serif, with 6mm above and 2.5mm below, and keep it with the following text.
+
+### Heading weight
+The PDF shall set every heading in regular weight and shall not transform headings to upper case.
+
+### Inside cover
+The PDF shall place an inside cover after the title page and before the contents, with an eyebrow, a subtitle, a two-line summary and `status · version · day/month/year`.
+
+### Bundled fonts
+The design store shall contain the display serif font and the mono font under `design/fonts/`, with a licence file for each, and the PDF build shall load them from there.
+
+### Chapter and section labels
+The design store shall place an explicit raw-Typst label on the line after each chapter and section heading, named `<chapter>` for a chapter and `<chapter>:<section>` for a section.
+
+### Internal link syntax
+A link to another chapter or section shall use `#<chapter>` or `#<chapter>:<section>`.
+
+### Broken label
+If a link names a label that does not exist, then the PDF build shall fail.
+
+### Contents title
+The PDF shall title the contents page `Contents` in a 23pt serif with a hairline rule beneath.
+
+### Contents part numeral
+The contents shall show each part numeral in a 26pt serif in the accent colour at 40% opacity, in an 18mm column.
+
+### Contents part title
+The contents shall show each part title in a 14pt serif, with its page number on the title's baseline.
+
+### Contents chapter line
+The contents shall show each chapter title at 9.6pt in the text colour, indented to the title column, with its page number on the right in the faint colour.
+
+### Contents section line
+The contents shall show each chapter's sections as one run-on line 1.6mm below the chapter title, at 7.6pt in the muted colour, separated by small dots.
+
+### No dot leaders
+The contents shall not use dot leaders.
+
+### Contents pagination
+The contents shall keep a part line on the same page as its first chapter, keep a chapter line with its section line, and leave 5mm before the next chapter.
+
+### Contents link targets
+Each contents entry shall link to an explicit `(page, x, y)` position and shall not link to a named destination.
+
+### Part numeral I
+The part numeral's capital I shall have a horizontal head and foot, and its top shall be level with the top of the part title.
+
+### Small labels
+The PDF shall set labels at 6.8pt, weight 500 and 0.14em tracking.
+
+### Strong text
+The PDF shall set strong text at weight 600.
+
+### Palette derivation
+The PDF shall mix the faint, rule and cover-mark shades from the five palette colours in oklab, as `brand/visual-identity.md` specifies.
+
+### Link style
+The PDF shall show links in the accent colour with a thin underline in the accent at 45% opacity, and contents links plain.
+
+### Inline code
+The PDF shall show inline code in the mono font at 0.86em on a rounded highlight of the surface colour.
+
+### Code blocks
+The PDF shall show code blocks on the surface colour with a 3pt radius, 11pt by 10pt inset and the mono at 7.7pt.
+
+### Table rules
+The PDF shall draw tables without vertical lines, with a 0.8pt rule in the text colour under the head row and 0.5pt rules in the rule colour under every other row.
+
+### Table type
+The PDF shall set table body text at 8.2pt, the first column at weight 500 and the head row at 6.6pt weight 600 in the faint colour.
+
+### List markers
+The PDF shall show list markers in the faint colour with tight spacing.
+
+### Block quotes
+The PDF shall show a block quote with a 1.2pt accent rule on the left and muted text.
+
+### Current state
+The design book shall describe the current state of the project and shall not describe history, removed behaviour or past implementations.

@@ -8,6 +8,7 @@
 #let serif = ("Source Serif 4", "Source Serif Pro", "Liberation Serif", "DejaVu Serif", "Georgia", "Times New Roman")
 #let sans = ("Inter", "Noto Sans", "Source Sans 3", "IBM Plex Sans", "Helvetica Neue", "Arial", "Liberation Sans", "DejaVu Sans")
 #let mono = ("JetBrains Mono", "DejaVu Sans Mono", "Liberation Mono", "Courier New")
+#let grotesk = ("Schibsted Grotesk", "Inter", "Noto Sans", "Liberation Sans", "DejaVu Sans")
 
 // The build script chooses the mode. Direct compilation stays light.
 #let dark = sys.inputs.at("mode", default: "light") == "dark"
@@ -320,11 +321,11 @@
   grid(
     columns: (18mm, 1fr),
     align: (left + top, left + top),
-    text(font: serif, size: 26pt, fill: accent.transparentize(60%), numbering("I", part-index + 1)),
+    text(font: grotesk, size: 26pt, fill: accent.transparentize(60%), numbering("I", part-index + 1)),
     grid(
       columns: (1fr, auto),
       align: (left + bottom, right + bottom),
-      toc-link(name, text(font: serif, size: 14pt, fill: ink, part.name), fill: ink),
+      toc-link(name, text(font: grotesk, size: 14pt, fill: ink, part.name), fill: ink),
       toc-link(name, text(size: 9.6pt, fill: faint, toc-page(name)), fill: faint),
     ),
   )
@@ -369,11 +370,11 @@
     #place(top + center, image("./cover_image.png", width: 100%, height: auto))
   ]
   #place(top + right, dx: -2.3cm, dy: 2.5cm)[
-    #text(font: serif, size: 54pt, fill: cover-mark, upper(title.first()))
+    #text(font: serif, size: 54pt, fill: cover-mark, title.first())
   ]
   #place(bottom + left, dx: 2.3cm, dy: -2.5cm)[
     #v(0.6em)
-    #text(36pt, font: serif, fill: ink, lower(title))
+    #text(36pt, font: serif, fill: ink, title)
   ]
 ]
 
@@ -381,7 +382,7 @@
 #page(margin: (x: 2.3cm, y: 2.5cm), fill: page-fill, numbering: none, footer: none)[
   #small-label(fill: muted)[Design]
   #v(5mm)
-  #text(font: serif, size: 34pt, fill: ink, lower(title))
+  #text(font: serif, size: 34pt, fill: ink, title)
   #v(12mm)
   #block(width: 78%)[
     #text(size: 13pt, fill: muted, vision-summary)
@@ -398,7 +399,7 @@
   footer: context [
     #set align(left)
     #small-label[
-      #lower(title) #h(0.4em) · #h(0.4em) Contents
+      #lower(title) #h(0.4em) · #h(0.4em) #lower("Contents")
       #h(1fr) #counter(page).display()
     ]
   ],
@@ -430,10 +431,10 @@
     )[
       #v(7cm)
       #metadata(part.name)#label("toc-part-" + str(part-index))
-      #small-label(fill: muted)[Part #numbering("I", part-index + 1)]
+      #text(font: grotesk, size: 26pt, fill: accent.transparentize(60%))[
+        Part #numbering("I", part-index + 1) · #lower(part.name)
+      ]
       #v(5mm)
-      #heading(level: 1, outlined: false, part.name)
-      #v(4mm)
       #rect(width: 26pt, height: 1.2pt, fill: accent)
     ]
   }

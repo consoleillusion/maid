@@ -107,7 +107,7 @@ describe("milestone 2: score and trial", () => {
 |---|---|---|
 | Design store, checks and writes | Done | Agents read, check and change the design through maid |
 | Style validators | Length, EARS patterns, SBVR keywords, Gherkin structure | Same |
-| Task store | Beads through its CLI in stealth mode | Beads, committed and visible in git |
+| Task store | The Beads Go library with embedded Dolt; no export to `.beads/issues.jsonl` | Beads, exported to `.beads/issues.jsonl` and committed, so tasks are visible in git |
 | Plans and tests items | Done, with stubs | Same |
 | Claims, packets and worktree tools | Done | Same |
 | Merge queue | Tests decide acceptance; `internal/score` computes a score that the queue does not use | Tests and score decide acceptance |

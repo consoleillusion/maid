@@ -118,6 +118,7 @@ The adapter calls the Beads Go API. It does not call the `bd` CLI for task opera
 | `Release` | `Releaser.Release` |
 | `Close` | `IssueLifecycle.Close` |
 | `Get` / `List` | `IssueReader.Get`, `IssueReader.List` |
+| Export | `issueops.ReadExport` |
 
 Native Beads fields that maid uses: `spec_id` (first linked requirement section), `acceptance_criteria`, `metadata`, `assignee`, dependencies.
 
@@ -128,11 +129,13 @@ maid creates `.beads/metadata.json`, `.beads/config.yaml` and `.beads/.gitignore
 Tasks are part of the project and are shared in two ways:
 
 - Beads syncs its database through the project's git remote with `bd dolt push` and `bd dolt pull`. Any clone with `bd` sees the same tasks.
-- maid writes `.beads/issues.jsonl` with `bd export` after each change to the tasks, and commits it. Humans and agents without `bd` can read the tasks in git.
+- maid writes `.beads/issues.jsonl` after each change to the tasks, and commits it. Humans and agents without `bd` can read the tasks in git.
 
 ### Tasks in git
 
 When maid creates, claims, closes or changes a work item, maid shall export the tasks to `.beads/issues.jsonl` and commit the file.
+
+maid reads the export rows with `issueops.ReadExport` from the Beads library and writes one JSON line for each row. The Beads auto-export setting (`export.auto`) runs only inside `bd` commands. It does not see the changes that maid makes through the library.
 
 ## Spike findings
 
@@ -174,4 +177,4 @@ The scorer shall calculate scores in `internal/score`. Merge queue use of the sc
 The reporter shall build `maid status`.
 
 ### Current task store
-The task store shall use Beads through its Go library. Export to `.beads/issues.jsonl` and commit shall be a target.
+The task store shall use Beads through its Go library and embedded Dolt.

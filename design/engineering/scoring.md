@@ -19,7 +19,7 @@ Tests decide whether a submission is acceptable. The score decides which accepta
 |---|---|---|
 | Acceptance tests | reward | Fraction of the work item's acceptance tests that pass. |
 | Regressions | penalty | Number of tests that passed on the baseline and fail now. Any value above 0 also fails acceptance. |
-| Lines of code | penalty | Net changed lines, relative to the budget of the work item. |
+| Lines of code | penalty | Changed lines. More lines give a larger penalty. |
 | Dependencies | penalty | Added dependencies, weighted by scope (runtime more than dev). |
 | Complexity | penalty | Change in complexity measures from the metrics adapter. |
 | Benchmarks | reward or penalty | Change in configured benchmarks against the baseline. |
@@ -43,8 +43,8 @@ maid shall not accept a submission because of its score. A submission is accepte
 ### Minimum score
 If the score of a submission that meets the acceptance rule is below the minimum score of the profile, then the merge queue shall reject the submission.
 
-### Relative size
-maid shall normalise the lines-of-code penalty by the changed-line budget of the work item, so that a work item with a larger budget is not penalised for the same relative size.
+### Size without a limit
+The lines-of-code penalty shall increase with each changed line. The scorer shall not use a maximum number of lines.
 
 ### Denied dependencies
 If a submission adds a dependency that is on the deny list of the project, then the merge queue shall reject the submission.
@@ -77,11 +77,12 @@ score = round1(100 × A × (1 − P))
 P     = clamp(ws·size + wd·deps + wc·complexity − wr·reduction − wb·bench, 0, 1)
 
 A          = acceptance tests passed / acceptance tests total; 1 when total is 0
-size       = min(1, (added + deleted) / budget); 0 when budget ≤ 0
+size       = grow(added + deleted)
 deps       = min(1, (2 × runtime deps added + dev deps added) / 4)
 complexity = clamp(complexity added / 10, 0, 1)
-reduction  = min(1, (deleted − added) / budget) when all tests pass and deleted > added; else 0
+reduction  = grow(deleted − added) when all tests pass and deleted > added; else 0
 bench      = clamp(−bench delta % / 20, −1, 1) when benchmarks ran; else 0
+grow(n)    = n / (n + 100) when n > 0; else 0. It has no maximum: each extra line increases it.
 round1     = round to one decimal place
 ```
 
@@ -91,12 +92,12 @@ The scorer shall use the balanced weights ws = 0.4, wd = 0.3, wc = 0.3, wr = 0.2
 ### Examples
 The scorer shall give the scores in the examples table for the given inputs.
 
-| Passed / total | Added | Deleted | Budget | Runtime deps | All pass | Score |
-|---|---|---|---|---|---|---|
-| 2 / 2 | 10 | 0 | 100 | 0 | yes | 96.0 |
-| 1 / 2 | 50 | 0 | 100 | 1 | no | 32.5 |
-| 2 / 2 | 0 | 30 | 100 | 0 | yes | 94.0 |
-| 0 / 0 | 0 | 0 | 0 | 0 | yes | 100.0 |
+| Passed / total | Added | Deleted | Runtime deps | All pass | Score |
+|---|---|---|---|---|---|
+| 2 / 2 | 10 | 0 | 0 | yes | 96.4 |
+| 1 / 2 | 50 | 0 | 1 | no | 35.8 |
+| 2 / 2 | 0 | 30 | 0 | yes | 95.4 |
+| 0 / 0 | 0 | 0 | 0 | yes | 100.0 |
 
 ## Go interface
 
@@ -105,7 +106,7 @@ Package `internal/score` has no dependencies outside the standard library.
 ```go
 type Inputs struct {
 	AcceptancePassed, AcceptanceTotal int
-	Added, Deleted, Budget            int
+	Added, Deleted                    int
 	RuntimeDepsAdded, DevDepsAdded    int
 	ComplexityAdded                   int
 	BenchDeltaPct                     float64 // positive means slower

@@ -20,9 +20,9 @@ func TestComputeExamples(t *testing.T) {
 		in   Inputs
 		want float64
 	}{
-		{"small change", Inputs{AcceptancePassed: 2, AcceptanceTotal: 2, Added: 10, Budget: 100, AllTestsPass: true}, 96.0},
-		{"half passing with a dependency", Inputs{AcceptancePassed: 1, AcceptanceTotal: 2, Added: 50, Budget: 100, RuntimeDepsAdded: 1}, 32.5},
-		{"reduction", Inputs{AcceptancePassed: 2, AcceptanceTotal: 2, Deleted: 30, Budget: 100, AllTestsPass: true}, 94.0},
+		{"small change", Inputs{AcceptancePassed: 2, AcceptanceTotal: 2, Added: 10, AllTestsPass: true}, 96.4},
+		{"half passing with a dependency", Inputs{AcceptancePassed: 1, AcceptanceTotal: 2, Added: 50, RuntimeDepsAdded: 1}, 35.8},
+		{"reduction", Inputs{AcceptancePassed: 2, AcceptanceTotal: 2, Deleted: 30, AllTestsPass: true}, 95.4},
 		{"no tests, no budget", Inputs{AllTestsPass: true}, 100.0},
 	}
 	for _, c := range cases {
@@ -35,7 +35,7 @@ func TestComputeExamples(t *testing.T) {
 // scenario: components are reported
 func TestComputeComponents(t *testing.T) {
 	// Purpose: the report lists six components in order with their values.
-	r := Compute(Inputs{AcceptancePassed: 2, AcceptanceTotal: 2, Added: 10, Budget: 100, AllTestsPass: true}, Balanced())
+	r := Compute(Inputs{AcceptancePassed: 2, AcceptanceTotal: 2, Added: 10, AllTestsPass: true}, Balanced())
 	names := []string{"acceptance", "size", "deps", "complexity", "reduction", "bench"}
 	if len(r.Components) != len(names) {
 		t.Fatalf("got %d components, want %d", len(r.Components), len(names))
@@ -46,7 +46,7 @@ func TestComputeComponents(t *testing.T) {
 		}
 	}
 	size := r.Components[1]
-	if !near(size.Raw, 0.1) || !near(size.Normalised, 0.1) || !near(size.Weight, 0.4) || !near(size.Contribution, 0.04) {
+	if !near(size.Raw, 10) || !near(size.Normalised, 10.0/110) || !near(size.Weight, 0.4) || !near(size.Contribution, 0.4*10.0/110) {
 		t.Errorf("size component = %+v", size)
 	}
 }
@@ -54,7 +54,7 @@ func TestComputeComponents(t *testing.T) {
 // scenario: penalty and reward limits
 func TestComputeLimits(t *testing.T) {
 	// Purpose: penalties are capped, so the score never goes below 0.
-	in := Inputs{AcceptancePassed: 1, AcceptanceTotal: 1, Added: 1000, Budget: 100, RuntimeDepsAdded: 5, ComplexityAdded: 50}
+	in := Inputs{AcceptancePassed: 1, AcceptanceTotal: 1, Added: 1000, RuntimeDepsAdded: 5, ComplexityAdded: 50, HasBench: true, BenchDeltaPct: 40}
 	r := Compute(in, Balanced())
 	if !near(r.Score, 0) || len(r.Components) != 6 {
 		t.Errorf("score = %v with %d components, want 0 with 6", r.Score, len(r.Components))

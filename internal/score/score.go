@@ -7,7 +7,7 @@ import "math"
 // Inputs are the measured values of one attempt.
 type Inputs struct {
 	AcceptancePassed, AcceptanceTotal int
-	Added, Deleted, Budget            int
+	Added, Deleted                    int
 	RuntimeDepsAdded, DevDepsAdded    int
 	ComplexityAdded                   int
 	BenchDeltaPct                     float64 // positive means slower
@@ -66,14 +66,24 @@ func acceptanceComponent(in Inputs) Component {
 	return Component{Name: "acceptance", Raw: a, Normalised: a}
 }
 
-// sizeComponent penalises changed lines relative to the work item budget.
-func sizeComponent(in Inputs, weight float64) Component {
-	// Purpose: build the size penalty from changed lines and budget.
-	raw := 0.0
-	if in.Budget > 0 {
-		raw = float64(in.Added+in.Deleted) / float64(in.Budget)
+// lineScale is the number of changed lines that gives half the size penalty.
+// It sets the slope only: every extra line still costs more.
+const lineScale = 100
+
+// grow maps a line count to 0..1 so that more lines always give a higher value.
+func grow(lines float64) float64 {
+	// Purpose: normalise a line count without a maximum.
+	if lines <= 0 {
+		return 0
 	}
-	return penalty("size", raw, math.Min(1, raw), weight)
+	return lines / (lines + lineScale)
+}
+
+// sizeComponent penalises changed lines: more lines, more penalty.
+func sizeComponent(in Inputs, weight float64) Component {
+	// Purpose: build the size penalty from the changed lines.
+	raw := float64(in.Added + in.Deleted)
+	return penalty("size", raw, grow(raw), weight)
 }
 
 // depsComponent penalises added dependencies, runtime counting double.
@@ -95,8 +105,8 @@ func reductionComponent(in Inputs, weight float64) Component {
 	// Purpose: build the reduction reward.
 	raw := float64(in.Deleted - in.Added)
 	norm := 0.0
-	if in.AllTestsPass && in.Deleted > in.Added && in.Budget > 0 {
-		norm = math.Min(1, raw/float64(in.Budget))
+	if in.AllTestsPass && in.Deleted > in.Added {
+		norm = grow(raw)
 	}
 	return reward("reduction", raw, norm, weight)
 }

@@ -197,7 +197,7 @@
 
 #set page(paper: "a4", margin: (x: 2.3cm, y: 2.5cm), fill: page-fill, numbering: "1",
   footer: context [#text(8.5pt, fill: muted)[
-    #lower(title) #h(0.4em) · #h(0.4em) #lower(breadcrumb-part.get()) #h(0.4em) · #h(0.4em) #lower(breadcrumb-chapter.get())
+    #(lower(title), lower(breadcrumb-part.get()), lower(breadcrumb-chapter.get())).filter(p => p != "").join([#h(0.4em) · #h(0.4em)])
     #h(1fr) #counter(page).display()
   ]])
 
@@ -217,7 +217,6 @@
 #outline(title: none, depth: 2, indent: auto)
 
 #for (part-index, part) in parts.enumerate() {
-  breadcrumb-part.update(if part.name != none { part.name } else { "" })
   if part.name != none {
     let label = "Part " + numbering("I", part-index + 1) + " · " + part.name
     page(
@@ -233,6 +232,8 @@
       #align(center + horizon)[#heading(level: 1, numbering: none, label)]
     ]
   }
+  // Set the part after its title page, so the page before keeps its own breadcrumb.
+  breadcrumb-part.update(if part.name != none { part.name } else { "" })
   for (chapter-index, path) in part.chapters.enumerate() {
     if chapter-index > 0 { pagebreak() }
     let dir = dir-of(path)

@@ -35,6 +35,8 @@ The design is the source of truth. All agents and all humans read the same desig
 
 ## How maid works
 
+maid is an MCP server that guides an agent from a design specification to accepted code. The user talks to the agent. The agent talks to maid. maid holds the design, the work items and the rules for accepting commits.
+
 maid has two loops and one chain. The agent asks the user for information that only the user has. The agent pulls work from maid. maid does not start agents.
 
 ### Agent and user
@@ -52,10 +54,6 @@ The agent works in its own worktree. The agent submits a commit through `work_su
 The design is the source of truth. The roadmap shows the current state and the target state for each area. A milestone divides the roadmap into work items. Each code work item has a tests work item.
 
 The agent writes the tests first. The tests must fail before the code work item is ready. The merge queue accepts a commit when its tests pass and no other test fails.
-
-## How maid works
-
-maid is an MCP server that guides an agent from a design specification to accepted code. The user talks to the agent. The agent talks to maid. maid holds the design, the work items and the rules for accepting commits.
 
 ### Participants
 
@@ -153,7 +151,7 @@ sequenceDiagram
     end
 ```
 
-The agent submits a commit and maid applies it. The merge queue rebases the submission on the latest main branch and runs the format check, lint, owned-path check, acceptance-test protection check, the work item's acceptance tests and the full test suite. The commit is accepted only if its acceptance tests pass, no previously passing test fails, and its changes stay inside the work item's owned paths. The score ranks passing attempts and enforces a minimum, but tests decide acceptance. A tests item must be closed before its code item becomes ready, so tests always come first.
+The agent submits a commit and maid applies it. The merge queue rebases the submission on the latest main branch. Then it runs the format check, lint, the owned-path check, the acceptance-test protection check, the work item's acceptance tests and the full test suite. The commit is accepted only if its acceptance tests pass, no previously passing test fails, and its changes stay inside the work item's owned paths. The score ranks passing attempts and enforces a minimum, but tests decide acceptance. A tests item must be closed before its code item becomes ready, so tests always come first.
 
 ## Goals
 

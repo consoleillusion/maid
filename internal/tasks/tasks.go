@@ -39,8 +39,7 @@ type TestRef struct {
 
 // Budget limits a work item.
 type Budget struct {
-	Attempts        int `json:"attempts,omitempty"`
-	MaxChangedLines int `json:"max_changed_lines,omitempty"`
+	Attempts int `json:"attempts,omitempty"`
 }
 
 // Meta is the maid-specific data stored in the task store under "maid".

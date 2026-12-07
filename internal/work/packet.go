@@ -101,7 +101,6 @@ func codeInstructions(it tasks.WorkItem, att state.Attempt) []string {
 		"Change only files that match owns: " + strings.Join(it.Maid.Owns, ", ") + ".",
 		"Do not change, delete or skip the acceptance test files.",
 		"Do not break any test that passes now.",
-		fmt.Sprintf("Keep the change under %d changed lines.", it.Maid.Budget.MaxChangedLines),
 		"If you have no file access, use work_files and work_read to read, work_edit to change existing files with exact replacements, and work_write only for new files and full rewrites; then work_run and work_commit. Or send edits or a patch with work_submit.",
 		"Commit your work on the branch, then call work_submit with id " + it.ID + ".",
 		"Call work_heartbeat if you work for longer than a few minutes.",

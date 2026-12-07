@@ -32,8 +32,8 @@ Defaults come from three layers. A more specific layer replaces a less specific 
 | Code | code style, formatter, linter |
 | Metrics | metrics adapter for each language |
 | Documentation | depth level, chapter templates, styles for each chapter type, optional `docs/` generator |
-| Commits | size budget, message convention |
-| Work items | changed-line budget, attempts before escalation, parallel attempts |
+| Commits | message convention |
+| Work items | attempts before escalation, parallel attempts |
 | Score | weights, review band |
 
 ## Example
@@ -49,7 +49,7 @@ metrics: { typescript: fta }
 docs:
   depth: standard
   styles: { vision: ste, glossary: sbvr-se, requirements: ears, acceptance: gherkin }
-work_items: { max_changed_lines: 200, attempts: 2, parallel_attempts: 1 }
+work_items: { attempts: 2, parallel_attempts: 1 }
 score: { weights: balanced, review_band: [50, 70] }
 docs_generator: typedoc        # optional
 ```

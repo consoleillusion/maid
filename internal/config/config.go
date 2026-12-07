@@ -24,8 +24,7 @@ type Test struct {
 
 // Budget holds work item defaults.
 type Budget struct {
-	Attempts        int `json:"attempts"`
-	MaxChangedLines int `json:"max_changed_lines"`
+	Attempts int `json:"attempts"`
 }
 
 // CodeReviewGraph holds the command that starts the graph MCP server.
@@ -54,7 +53,7 @@ func Default() Config {
 		Test:        Test{Adapter: "go", Command: []string{"go", "test", "-json", "./..."}},
 		FormatCheck: []string{"gofmt", "-l", "."},
 		Lint:        []string{"go", "vet", "./..."},
-		Budget:      Budget{Attempts: 2, MaxChangedLines: 300},
+		Budget:      Budget{Attempts: 2},
 		PortRange:   100,
 		CodeReviewGraph: CodeReviewGraph{
 			Command: []string{"code-review-graph"},

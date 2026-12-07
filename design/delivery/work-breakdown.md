@@ -20,7 +20,7 @@ links: [phases, definition-of-done, overview]
 | `owns` | yes | File path patterns that this work item can change. |
 | `reads` | no | File path patterns that the agent can read but not change. |
 | `depends_on` | no | Work item IDs. |
-| `budget` | yes | Maximum attempts and maximum changed lines. From the profile. |
+| `budget` | yes | Maximum attempts. From the profile. |
 | `kind` | yes | `code`, `tests` or `docs`. |
 | `criteria` | for `code` | Gherkin scenarios written by the design agent. |
 | `tests_for` | for `tests` | The `code` work item whose acceptance tests this item writes. |
@@ -35,7 +35,7 @@ The implementer does not define its own acceptance. A cheap agent writes the tes
 ## Requirements
 
 ### Size
-The design agent shall create work items that a build agent can complete in one session, with a changed-line budget from the profile.
+The design agent shall create work items that a build agent can complete in one session.
 
 ### Acceptance tests first
 The task store shall not offer a work item as ready until its acceptance tests exist on the main branch and fail.

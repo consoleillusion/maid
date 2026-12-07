@@ -82,9 +82,6 @@ func (s *Service) CreatePlan(ctx context.Context, p Plan) (Planned, error) {
 		if budget.Attempts == 0 {
 			budget.Attempts = s.Cfg.Budget.Attempts
 		}
-		if budget.MaxChangedLines == 0 {
-			budget.MaxChangedLines = s.Cfg.Budget.MaxChangedLines
-		}
 		kind := it.Kind
 		if kind == "" {
 			kind = tasks.KindCode

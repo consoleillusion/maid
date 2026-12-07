@@ -7,8 +7,7 @@
   "format_check": ["gofmt", "-l", "."],
   "lint": ["go", "vet", "./..."],
   "budget": {
-    "attempts": 2,
-    "max_changed_lines": 300
+    "attempts": 2
   },
   "port_range": 100,
   "code_review_graph": {

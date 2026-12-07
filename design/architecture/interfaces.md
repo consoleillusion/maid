@@ -45,7 +45,7 @@ maid has no roles. Any agent can call any tool and take any work item. `maid_nex
 | `work_commit` | `id`, `message` | Commit ID. |
 | `work_heartbeat` | `id` | New lease expiry. |
 | `work_release` | `id`, `reason` | Result. |
-| `work_submit` | `id`, `edits?`, `model?`, `cost?` | maid commits the worktree, runs the merge queue, and returns accepted or the rejection report. |
+| `work_submit` | `id`, `edits?`, `patch?`, `files?`, `model?`, `cost?` | maid commits the changes or the worktree, runs the merge queue, and returns accepted or the rejection report. `edits` are exact replacements, `patch` is a unified diff and `files` maps paths to complete content. |
 | `work_result` | `id` | Attempts and their reports. |
 
 ## Resources

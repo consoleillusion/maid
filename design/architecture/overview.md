@@ -70,7 +70,7 @@ maid installs a small set of files in a new project. `design/index.typ` builds t
 |---|---|---|
 | Specification, with current and target state | `design/` | yes |
 | Generated documentation | `docs/` | yes, where a generator is configured |
-| Work items, claims, leases | Beads database in `.beads/` | synced with `bd dolt push`; exported to `.beads/issues.jsonl` and committed |
+| Work items, claims, leases | Beads database in `.beads/` | synced with `bd dolt push`; exported to `.beads/issues.jsonl` and committed. Leases are local to each machine. |
 | Attempts, scores, baselines, queue, log | `.maid/*.json`, `.maid/activity.jsonl` | no |
 | Worktrees | `.maid/worktrees/` | no |
 
@@ -96,7 +96,7 @@ The task port is a Go interface. maid code uses only the port. The adapter is re
 | `Claim(id, agent, ttl)` | Claim one work item atomically. Return a conflict if another agent holds it. |
 | `ClaimNext(filter, agent, ttl)` | Claim the first ready work item that matches the filter, atomically. |
 | `Heartbeat(id, agent)` | Renew the lease. |
-| `Reclaim(olderThan)` | Return work items with expired leases to ready. |
+| `Reclaim(olderThan)` | Return work items with expired leases to ready. maid calls it before it lists or claims ready work. |
 | `Release(id, agent)` | Give up a claim. |
 | `Close(id, reason)` | Close a work item. Dependents become ready. |
 | `Get(id)` / `List(filter)` | Read work items. |
@@ -115,6 +115,7 @@ The adapter calls the Beads Go API. It does not call the `bd` CLI for task opera
 | `Ready` | `IssueReader.Ready` |
 | `Claim` | `IssueClaimer.Claim` |
 | `Heartbeat` | `Heartbeater.Heartbeat` |
+| `Reclaim` | `LeaseReclaimer.Reclaim` |
 | `Release` | `Releaser.Release` |
 | `Close` | `IssueLifecycle.Close` |
 | `Get` / `List` | `IssueReader.Get`, `IssueReader.List` |
@@ -136,6 +137,12 @@ Tasks are part of the project and are shared in two ways:
 When maid creates, claims, closes or changes a work item, maid shall export the tasks to `.beads/issues.jsonl` and commit the file.
 
 maid reads the export rows with `issueops.ReadExport` from the Beads library and writes one JSON line for each row. The Beads auto-export setting (`export.auto`) runs only inside `bd` commands. It does not see the changes that maid makes through the library.
+
+### Claims and leases
+
+Beads owns claims and leases. Each claim has a lease. The agent renews the lease with `work_heartbeat`, which calls the Beads heartbeat. maid does not keep its own lease state.
+
+When maid lists or claims ready work, maid shall first call the Beads reclaim. The reclaim returns each work item with an expired lease to ready, and Beads records the reclaim.
 
 ## Spike findings
 

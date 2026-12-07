@@ -47,10 +47,10 @@ When an agent asks for work, maid shall offer only work items that have no open 
 When two agents claim the same work item at the same time, maid shall give the claim to exactly one agent and shall return a conflict to the other agent.
 
 ### Lease
-While an agent holds a claim, the agent shall renew the lease before it expires.
+While an agent holds a claim, the agent shall renew the Beads lease with `work_heartbeat` before it expires.
 
 ### Expired lease
-If a lease expires, then maid shall return the work item to ready and shall record the attempt as abandoned.
+When maid lists or claims ready work, maid shall first call the Beads reclaim, which returns each work item with an expired lease to ready and records the reclaim.
 
 ### Isolated workspace
 When an agent claims a work item, maid shall create a detached git worktree at the current commit of the maid branch for that attempt, and shall not create a branch for the attempt.

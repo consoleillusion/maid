@@ -133,4 +133,4 @@ describe("milestone 2: score and trial", () => {
 | New and existing projects | Bootstrap step only | Current and target state recorded for any project |
 | MCP extras | Not built | Resources, prompts, elicitation, HTTP |
 | Generated index and report | `design/index.md` and `design/index.typ` are generated; `maid status` reports state | Generated docs from code are in `docs/` where configured |
-| Robustness | Serial merges, parallel attempts, lease renewal and a flaky list exist; automatic flaky detection is open | Lease expiry, parallel attempts, flaky tests |
+| Robustness | Serial merges, parallel attempts, Beads leases with heartbeat and a flaky list exist; the Beads reclaim call and automatic flaky detection are open | Expired claims reclaimed through Beads, parallel attempts, flaky tests |
